@@ -562,7 +562,6 @@ body.ed .dside{top:78px;max-height:calc(100dvh - 96px)}
         <button class="btn" id="d-reset-matricula" type="button" hidden>Restaurar diseño original</button>
       </div>
       <p class="note" id="matricula-note" hidden>El ejemplo 1234 BCD conserva la malla original. Al editar el texto, la fuente «Original 3MF» usa Rubik (o la fuente alternativa del navegador). Puedes cambiar el código del país de la banda (E, P, F, D, etc.). El 3MF generado contiene las piezas y sus colores, sin imponer un perfil de impresora.</p>
-      <p class="note" id="chibi-note" hidden>Modelo fijo de 140 mm de altura y 3,2 mm de grosor. Relieve de seis colores, sin ajustes de personalización. Imprime en plano y revisa la asignación de filamentos en tu laminador.</p>
       <p class="note" id="d-3mfmsg">El archivo .3mf conserva los colores y partes separadas para Bambu Studio.</p>
     </div>
   </div>
@@ -573,11 +572,11 @@ body.ed .dside{top:78px;max-height:calc(100dvh - 96px)}
   var mk=function(t,c){var e=document.createElement(t);if(c)e.className=c;return e};
   var EDIT=/[?&]m=/.test(location.search);
   var FONTS=['Pacifico','Lobster','Bangers','Permanent Marker','Orbitron','Righteous','Bebas Neue','Dancing Script','Fredoka','Press Start 2P','Rubik'];
-  var NOMBRES={chibi:'Sukuna chibi',bolalazo:'Bola de Navidad con lazo y arbolito',disco:'Adorno de Navidad',copo:'Copo de nieve',bola:'Bola de Navidad calada con nombre',nombre:'Llavero personalizado con nombre',matricula:'Matrícula española personalizable',imagen:'Tu dibujo en un llavero 3D',gamer:'Llavero gamer con nombre y estrellas'};
-  var DESC={chibi:'Figura chibi en relieve multicolor, basada en la ilustración original. Modelo fijo listo para descargar.',bolalazo:'Bola con marco calado: lazo, copo de nieve y arbolito, y una banda central con tu nombre en relieve.',bola:'Bola redonda calada con tu nombre en relieve, decoraciones recortadas (copos, estrellas o árboles) y un lazo opcional.',disco:'Bola plana con tu nombre en relieve y anilla para colgarla del árbol. Un adorno para cada persona.',copo:'Copo de nieve de seis puntas con el nombre en el centro y anilla. Se imprime plano.',nombre:'Placa con tu nombre en relieve y un agujero para la anilla. Una por línea, todas en la misma cama.',matricula:'Llavero con formato de matrícula española, banda azul, estrellas, letra del país y anilla integrada. Personaliza la numeración, colores, tamaño y grosor.',imagen:'Sube un dibujo o logotipo y lo convertimos en llavero, con borde y agujero. Mejor con trazo oscuro sobre fondo claro.',gamer:'Llavero con tu nombre en una fuente futurista y tres estrellas en otro color.'};
-  var TAGS={chibi:['Anime','Figuras','Multicolor'],bolalazo:['Navidad','Nombre','Adorno'],bola:['Navidad','Nombre','Adorno'],disco:['Navidad','Nombre','Adorno'],copo:['Navidad','Nombre','Adorno'],nombre:['Llaveros','Nombre'],matricula:['Llaveros','Coche','Matrícula'],imagen:['Llaveros','Imagen'],gamer:['Llaveros','Gamer','Nombre']};
-  var ALL=['disco','copo','bola','bolalazo','nombre','gamer','matricula','imagen','chibi'],KT=['bola','bolalazo','nombre','gamer','matricula','imagen','chibi'],filtro='Todos',imgPix=null,S4=6;
-  var DEF={chibi:{t:'',font:'Arial',rel:.8,cl:'#131115',cb:'#131115'},bolalazo:{t:'Vicky',font:'Lobster',rel:1,cl:'#d61f1f',cb:'#ffffff'},bola:{t:'Vicky',font:'Pacifico',rel:2,cl:'#c62828',cb:'#ffffff',cx:'#2e7d32'},disco:{t:'Vicky',font:'Pacifico',rel:2,cl:'#f6e27a',cb:'#b3261e'},copo:{t:'Vicky',font:'Pacifico',rel:2,cl:'#0b3d66',cb:'#cfeaf7'},nombre:{t:'Vicky',font:'Pacifico',rel:2,cl:'#ffffff',cb:'#0e7c86'},gamer:{t:'Vicky',font:'Orbitron',rel:2,cl:'#ffffff',cb:'#1b1f3a',cx:'#f2c230'},matricula:{t:'1234 BCD',font:'Original 3MF',rel:.8,cl:'#1b1b1f',cb:'#f5f5f2',cx:'#1f4fa8',ce:'#ffcc00',base:2.4,esc:100,banda:true,pais:'E',versionMatricula:2},imagen:{t:'',font:'Pacifico',rel:2,cl:'#111111',cb:'#f2c230',umbral:128,inv:false}};
+  var NOMBRES={bolalazo:'Bola de Navidad con lazo y arbolito',disco:'Adorno de Navidad',copo:'Copo de nieve',bola:'Bola de Navidad calada con nombre',nombre:'Llavero personalizado con nombre',matricula:'Matrícula española personalizable',imagen:'Tu dibujo en un llavero 3D',gamer:'Llavero gamer con nombre y estrellas'};
+  var DESC={bolalazo:'Bola con marco calado: lazo, copo de nieve y arbolito, y una banda central con tu nombre en relieve.',bola:'Bola redonda calada con tu nombre en relieve, decoraciones recortadas (copos, estrellas o árboles) y un lazo opcional.',disco:'Bola plana con tu nombre en relieve y anilla para colgarla del árbol. Un adorno para cada persona.',copo:'Copo de nieve de seis puntas con el nombre en el centro y anilla. Se imprime plano.',nombre:'Placa con tu nombre en relieve y un agujero para la anilla. Una por línea, todas en la misma cama.',matricula:'Llavero con formato de matrícula española, banda azul, estrellas, letra del país y anilla integrada. Personaliza la numeración, colores, tamaño y grosor.',imagen:'Sube un dibujo o logotipo y lo convertimos en llavero, con borde y agujero. Mejor con trazo oscuro sobre fondo claro.',gamer:'Llavero con tu nombre en una fuente futurista y tres estrellas en otro color.'};
+  var TAGS={bolalazo:['Navidad','Nombre','Adorno'],bola:['Navidad','Nombre','Adorno'],disco:['Navidad','Nombre','Adorno'],copo:['Navidad','Nombre','Adorno'],nombre:['Llaveros','Nombre'],matricula:['Llaveros','Coche','Matrícula'],imagen:['Llaveros','Imagen'],gamer:['Llaveros','Gamer','Nombre']};
+  var ALL=['disco','copo','bola','bolalazo','nombre','gamer','matricula','imagen'],KT=['bola','bolalazo','nombre','gamer','matricula','imagen'],filtro='Todos',imgPix=null,S4=6;
+  var DEF={bolalazo:{t:'Vicky',font:'Lobster',rel:1,cl:'#d61f1f',cb:'#ffffff'},bola:{t:'Vicky',font:'Pacifico',rel:2,cl:'#c62828',cb:'#ffffff',cx:'#2e7d32'},disco:{t:'Vicky',font:'Pacifico',rel:2,cl:'#f6e27a',cb:'#b3261e'},copo:{t:'Vicky',font:'Pacifico',rel:2,cl:'#0b3d66',cb:'#cfeaf7'},nombre:{t:'Vicky',font:'Pacifico',rel:2,cl:'#ffffff',cb:'#0e7c86'},gamer:{t:'Vicky',font:'Orbitron',rel:2,cl:'#ffffff',cb:'#1b1f3a',cx:'#f2c230'},matricula:{t:'1234 BCD',font:'Original 3MF',rel:.8,cl:'#1b1b1f',cb:'#f5f5f2',cx:'#1f4fa8',ce:'#ffcc00',base:2.4,esc:100,banda:true,pais:'E',versionMatricula:2},imagen:{t:'',font:'Pacifico',rel:2,cl:'#111111',cb:'#f2c230',umbral:128,inv:false}};
   var IMPS=[['Mi impresora',330,320,325],['Bambu Lab A1 mini',180,180,180],['Bambu Lab A1 / P1S / X1C',256,256,256],['Prusa MK4',250,210,220],['Creality K1 / Ender-3',220,220,250]];
   var custom=[],BEDX=330,BEDY=320,BEDZ=325,BASE=3,RO=7,RI=2.6,OV=3,GAP=6,MAXP=40,TAM=75,DC=46,MINF=6,ms=[],cur=null;
   function nuevo(b){
@@ -849,7 +848,7 @@ body.ed .dside{top:78px;max-height:calc(100dvh - 96px)}
   }
   function refrescar(){
     var ls=lineas(cur);
-    $('d-title').textContent=NOMBRES[cur.forma]+((cur.tipo==='imagen'||cur.tipo==='chibi')?'':(ls.length>1?' · '+ls.length+' piezas':': '+ls[0]));
+    $('d-title').textContent=NOMBRES[cur.forma]+(cur.tipo==='imagen'?'':(ls.length>1?' · '+ls.length+' piezas':': '+ls[0]));
     $('v-gr').textContent=cur.gr;$('v-rel').textContent=cur.rel;
     if(!vwOK)return refrescarCapas();
     $('v-loading').hidden=false;
@@ -882,7 +881,6 @@ body.ed .dside{top:78px;max-height:calc(100dvh - 96px)}
     return url;
   }
   function thumbFor(view,forma){
-    if(forma==='chibi'){chibiThumb(view);return}
     var key='matte3|'+forma+'|'+BEDX+'x'+BEDY;
     if(!THUMBS[key])THUMBS[key]=geoParts(nuevo({forma:forma})).then(function(g){return thumbURL(g.parts)});
     THUMBS[key].then(function(url){
@@ -899,7 +897,6 @@ body.ed .dside{top:78px;max-height:calc(100dvh - 96px)}
     st.style.transform='translate('+(v.tx||0)+'px,'+(v.ty||0)+'px) scale('+k+') rotateX('+v.rx+'deg) rotateZ('+v.rz+'deg)';
   }
   function escena(host,o,full){
-    if(o.tipo==='chibi'&&!full){chibiThumb(host);return {w:63,h:140,n:1,cabe:true,largos:0}}
     if(o.tipo)return escenaK(host,o,full);
     host.textContent='';
     var st=tam(mk('div','stage')),i,nb=full?10:3,sp=full?.3:2;
@@ -1165,53 +1162,8 @@ body.ed .dside{top:78px;max-height:calc(100dvh - 96px)}
         if(aj){g.beginPath();g.arc(W/2,6.5,6.5,0,7);g.fill();g.fillRect(W/2-3,6.5,6,(H-6.5)/2);hueco(g,W/2,6.5,2.6)}}},
       {n:'Dibujo',c:o.cl,z0:B,z1:B+RZ(o),draw:function(g){g.drawImage(s.c,ox,top+m,s.dw,s.dh)}}]};
   }
-  /* Modelo fijo: silueta y colores obtenidos de la ilustraci?n, con una
-     cuadr?cula sin contactos diagonales aislados y siete vol?menes cerrados. */
-  var CHIBI_RLE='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',CHIBI_W=108,CHIBI_H=240,CHIBI_COL=['#131115','#f9928f','#ffe5c7','#f6f2eb','#4e485d','#c9bbb3'],CHIBI_NAMES=['Base negra','Contornos negros','Pelo rosa','Piel','Ropa marfil','Cinturon y bufanda','Sombras'],CHIBI_CACHE=null,CHIBI_PREVIEW=null,CHIBI_GEOMETRY=null;
-  function chibiPixels(){
-    var r=atob(CHIBI_RLE),p=new Uint8Array(CHIBI_W*CHIBI_H),j=0;
-    for(var i=0;i<r.length;i++){var n=r.charCodeAt(i),end=j+(n&31)+1;p.fill(n>>5,j,end);j=end}
-    if(j!==p.length)throw Error('Datos del modelo incompletos');
-    return p;
-  }
-  function chibiThumb(host){
-    if(!CHIBI_PREVIEW){
-      var p=chibiPixels(),c=document.createElement('canvas');c.width=CHIBI_W;c.height=CHIBI_H;
-      var g=c.getContext('2d'),im=g.createImageData(c.width,c.height);
-      var rgb=CHIBI_COL.map(function(c){return [parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)]});
-      for(var i=0;i<p.length;i++)if(p[i]){var v=rgb[p[i]-1];im.data.set([v[0],v[1],v[2],255],4*i)}
-      g.putImageData(im,0,0);CHIBI_PREVIEW=c.toDataURL();
-    }
-    host.textContent='';var img=new Image();img.src=CHIBI_PREVIEW;img.alt='Sukuna chibi multicolor';
-    img.style.cssText='display:block;width:100%;height:100%;object-fit:contain;padding:12px;box-sizing:border-box';host.appendChild(img);
-  }
-  function pChibi(){
-    if(!CHIBI_CACHE){
-      var pixels=chibiPixels(),S=CHIBI_H/140,parts=[];
-      for(var n=0;n<=6;n++){
-        var c=document.createElement('canvas');c.width=CHIBI_W;c.height=CHIBI_H;
-        var ctx=c.getContext('2d'),im=ctx.createImageData(c.width,c.height),mask=new Uint8Array(pixels.length);
-        for(var i=0;i<pixels.length;i++)if(n===0?pixels[i]!==0:pixels[i]===n){mask[i]=1;im.data[i*4+3]=255}
-        ctx.putImageData(im,0,0);parts.push({n:CHIBI_NAMES[n],c:CHIBI_COL[Math.max(0,n-1)],z0:n===0?0:2.4,z1:n===0?2.4:3.2,canvas:c,mask:mask,S:S});
-      }
-      CHIBI_CACHE={w:CHIBI_W/S,h:140,S:S,parts:parts};
-    }
-    return Object.assign({},CHIBI_CACHE);
-  }
-  function generarChibi(o,hook){
-    return Promise.resolve().then(function(){
-      var p=pChibi();p.px=p.py=0;
-      if(!CHIBI_GEOMETRY)CHIBI_GEOMETRY=p.parts.map(function(pt){return {n:pt.n,c:pt.c,tris:matriculaExtruir(p,pt)}});
-      if(hook){hook({parts:CHIBI_GEOMETRY,n:1,largos:0});return}
-      if(p.w>BEDX||p.h>BEDY||3.2>BEDZ)throw new Error('no-cabe');
-      var ob='',comp='';
-      CHIBI_GEOMETRY.forEach(function(pt,i){var k=Math.max(0,i-1);ob+='<object id="'+(i+2)+'" name="'+pt.n+'" type="model" pid="1" pindex="'+k+'">'+meshXML(pt.tris,1,k)+'</object>';comp+='<component objectid="'+(i+2)+'"/>'});
-      var model='<?xml version="1.0" encoding="UTF-8"?><model unit="millimeter" xml:lang="es-ES" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><metadata name="Application">Taller 3D</metadata><resources><basematerials id="1">'+CHIBI_COL.map(function(c,i){return '<base name="Color '+(i+1)+'" displaycolor="'+c.toUpperCase()+'FF"/>'}).join('')+'</basematerials>'+ob+'<object id="9" name="Sukuna chibi" type="model"><components>'+comp+'</components></object></resources><build><item objectid="9"/></build></model>';
-      return zipMulti([{name:'[Content_Types].xml',data:'<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>'},{name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>'},{name:'3D/3dmodel.model',data:model}]);
-    });
-  }
   function piezasK(o){
-    var L=o.tipo==='chibi'?[pChibi()]:o.tipo==='imagen'?[pImagen(o)]:lineas(o).map(function(t){return o.tipo==='bolalazo'?pMarco(o,t):o.tipo==='matricula'?pMatricula(o,t):o.tipo==='bola'?pBola(o,t):pNombre(o,t,o.tipo==='gamer')});
+    var L=o.tipo==='imagen'?[pImagen(o)]:lineas(o).map(function(t){return o.tipo==='bolalazo'?pMarco(o,t):o.tipo==='matricula'?pMatricula(o,t):o.tipo==='bola'?pBola(o,t):pNombre(o,t,o.tipo==='gamer')});
     L.forEach(function(p){p.x0=-p.w/2;p.x1=p.w/2;p.y0=-p.h/2;p.y1=p.h/2});return L;
   }
   function maskCanvas(p,pt){if(pt.canvas)return pt.canvas;var q=cv(p.w,p.h,p.S);pt.draw(q.g);return q.c}
@@ -1296,7 +1248,6 @@ function cerrarMalla(tr){
 }
   function generarK(o,hook){
     if(o.tipo==='matricula')return generarMatricula(o,hook);
-    if(o.tipo==='chibi')return generarChibi(o,hook);
     var pre=(o.tipo!=='imagen'&&document.fonts&&document.fonts.load)?document.fonts.load('40px "'+o.font+'"'):Promise.resolve();
     return pre.catch(function(){}).then(function(){
       var ps=piezasK(o),tr=[],nom=[],col=[];colocar(ps);
@@ -1317,7 +1268,7 @@ function cerrarMalla(tr){
     });
   }
   /* Plantilla de cada modelo: qué controles tiene y cómo se llaman */
-  var UI={chibi:{fijo:1,cl:'Contornos',cb:'Base'},
+  var UI={
     disco:{nom:1,font:1,gr:1,rel:1,n75:1,cl:'Letras',cb:'Pieza'},
     copo:{nom:1,font:1,gr:1,rel:1,n75:1,cl:'Letras',cb:'Pieza'},
     bola:{nom:1,font:1,rel:1,cl:'Nombre',cb:'Bola',cx:'Lazo'},
@@ -1329,7 +1280,6 @@ function cerrarMalla(tr){
   };
   function adaptar(){
     var u=UI[cur.forma],t=cur.tipo,isMat=t==='matricula';
-    $('f-letra').hidden=$('f-colores').hidden=!!u.fijo;$('chibi-note').hidden=!u.fijo;
     $('m-rel').step=isMat?'0.1':'0.5';$('m-rel').min=isMat?'0.4':'0';
     $('l-ce').hidden=!(isMat&&pv(cur,'banda'));if($('l-pais'))$('l-pais').hidden=!(isMat&&pv(cur,'banda'));$('d-original').hidden=$('d-reset-matricula').hidden=!isMat;$('matricula-note').hidden=!isMat;
     $('f-nom').hidden=!u.nom;$('f-img').hidden=!u.img;
@@ -1345,14 +1295,14 @@ function cerrarMalla(tr){
   }
   function render(){
     var out=$('m-out'),ch=$('m-chips');out.textContent='';ch.textContent='';
-    ['Todos','Navidad','Llaveros','Anime'].forEach(function(c){
+    ['Todos','Navidad','Llaveros'].forEach(function(c){
       var b=mk('button','chip');b.type='button';b.textContent=c;b.setAttribute('aria-pressed',c===filtro?'true':'false');
       b.addEventListener('click',function(){filtro=c;render()});ch.appendChild(b);
     });
     ms.forEach(function(m){
       if(filtro!=='Todos'&&TAGS[m.forma].indexOf(filtro)<0)return;
       var card=mk('button','model'),view=mk('span','view'),nm=mk('span','mname'),ds=mk('span','mdesc'),tg=mk('span','mtags'),go=mk('span','mgo');
-      card.type='button';nm.textContent=NOMBRES[m.forma];ds.textContent=DESC[m.forma];go.textContent=m.tipo==='chibi'?'Ver y descargar':'Ver y editar';
+      card.type='button';nm.textContent=NOMBRES[m.forma];ds.textContent=DESC[m.forma];go.textContent='Ver y editar';
       TAGS[m.forma].forEach(function(x){var e=mk('span','tag');e.textContent=x;tg.appendChild(e)});
       [view,nm,ds,tg,go].forEach(function(e){card.appendChild(e)});out.appendChild(card);
       if(vwOK)thumbFor(view,m.forma);else{view._v={rx:52,rz:-32,z:2.3};escena(view,nuevo({forma:m.forma}),false)}
@@ -1364,10 +1314,10 @@ function cerrarMalla(tr){
   var dlg=$('d-dlg'),dv=$('d-view'),drag=null;
   function refrescarCapas(){
     var ls=lineas(cur);
-    $('d-title').textContent=NOMBRES[cur.forma]+((cur.tipo==='imagen'||cur.tipo==='chibi')?'':(ls.length>1?' · '+ls.length+' piezas':': '+ls[0]));
+    $('d-title').textContent=NOMBRES[cur.forma]+(cur.tipo==='imagen'?'':(ls.length>1?' · '+ls.length+' piezas':': '+ls[0]));
     $('v-gr').textContent=cur.gr;$('v-rel').textContent=cur.rel;
-    var d=escena(dv,cur,true);$('v-loading').hidden=true;mostrarMedidas(d.w,d.h,cur.tipo==='chibi'?3.2:cur.tipo==='matricula'?+pv(cur,'base')+Math.max(.4,+cur.rel||.8):cur.tipo?(+pv(cur,'base')||BASE)+RZ(cur):BASE+cur.rel);
-    $('d-info').textContent=d.n+(d.n===1?' pieza':' piezas')+' en la cama. Ocupan unos '+Math.round(d.w)+' × '+Math.round(d.h)+' mm y '+((cur.tipo==='chibi')?'3.2':(cur.tipo==='matricula')?(+pv(cur,'base')+Math.max(.4,+cur.rel||.8)).toFixed(1):Math.round(BASE+cur.rel))+' mm de alto. '+(d.cabe?(d.n===1?'Cabe':'Caben')+' en la cama de '+BEDX+' × '+BEDY+' × '+BEDZ+' mm.':(d.n===1?'No cabe':'No caben')+' en la cama de '+BEDX+' × '+BEDY+' × '+BEDZ+' mm: quita nombres.')+(d.largos?' Aviso: '+(d.largos===1?'hay un nombre demasiado largo':'hay '+d.largos+' nombres demasiado largos')+'; la letra ya está al mínimo ('+MINF+' mm) y se sale de la pieza. Acórtalo.':'');
+    var d=escena(dv,cur,true);$('v-loading').hidden=true;mostrarMedidas(d.w,d.h,cur.tipo==='matricula'?+pv(cur,'base')+Math.max(.4,+cur.rel||.8):cur.tipo?(+pv(cur,'base')||BASE)+RZ(cur):BASE+cur.rel);
+    $('d-info').textContent=d.n+(d.n===1?' pieza':' piezas')+' en la cama. Ocupan unos '+Math.round(d.w)+' × '+Math.round(d.h)+' mm y '+((cur.tipo==='matricula')?(+pv(cur,'base')+Math.max(.4,+cur.rel||.8)).toFixed(1):Math.round(BASE+cur.rel))+' mm de alto. '+(d.cabe?(d.n===1?'Cabe':'Caben')+' en la cama de '+BEDX+' × '+BEDY+' × '+BEDZ+' mm.':(d.n===1?'No cabe':'No caben')+' en la cama de '+BEDX+' × '+BEDY+' × '+BEDZ+' mm: quita nombres.')+(d.largos?' Aviso: '+(d.largos===1?'hay un nombre demasiado largo':'hay '+d.largos+' nombres demasiado largos')+'; la letra ya está al mínimo ('+MINF+' mm) y se sale de la pieza. Acórtalo.':'');
   }
   function repinta(){render();if(dlg.open&&cur)refrescar()}
   function recomendados(m){
@@ -1398,7 +1348,6 @@ function cerrarMalla(tr){
     refrescar();
   }
   function leer(){
-    if(cur.tipo==='chibi')return;
     cur.t=$('m-text').value||(cur.tipo==='matricula'?'0000 AAA':'Nombre');cur.font=$('m-font').value;
     cur.gr=+$('m-gr').value;cur.rel=+$('m-rel').value;
     cur.cl=$('m-cl').value;cur.cb=$('m-cb').value;cur.cx=$('m-cx').value;if(cur.tipo==='matricula')cur.ce=$('m-ce').value;cur.umbral=+$('m-umb').value;cur.inv=$('m-inv').checked;$('v-umb').textContent=cur.umbral;
@@ -1603,7 +1552,7 @@ function cerrarMalla(tr){
     clearTimeout(tDeb);leer();
     var msg=$('d-3mfmsg'),btn=this,slug=lineas(cur)[0].normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase()||'adorno';
     msg.textContent='Generando el archivo .3mf…';btn.disabled=true;
-    (cur.tipo?generarK:generar3MF)(cur).then(function(bytes){return entregar(cur.tipo==='chibi'?'sukuna-chibi.3mf':(cur.tipo?cur.forma+'-':cur.forma==='copo'?'copo-':'adorno-')+slug+(lineas(cur).length>1?'-x'+lineas(cur).length:'')+'.3mf',bytes)}).then(function(){
+    (cur.tipo?generarK:generar3MF)(cur).then(function(bytes){return entregar((cur.tipo?cur.forma+'-':cur.forma==='copo'?'copo-':'adorno-')+slug+(lineas(cur).length>1?'-x'+lineas(cur).length:'')+'.3mf',bytes)}).then(function(){
       msg.textContent=cur&&cur.tipo==='matricula'?'Archivo .3mf descargado. Revisa las piezas y asigna los filamentos en tu laminador.':'Archivo .3mf descargado. Revisa las piezas y colores en tu laminador.';
     }).catch(function(e){
       msg.textContent=e&&e.code==='declined'?'Descarga cancelada.':(e&&e.message==='no-cabe'?'La selección no cabe en la cama. Reduce el tamaño o el número de piezas.':e&&e.message==='vacio'?'No hay letras que generar.':'No se pudo generar el archivo.');
