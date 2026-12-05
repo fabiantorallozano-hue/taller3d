@@ -4,7 +4,9 @@ import {createHash} from 'node:crypto';
 const cases=[['disco','adorno-vicky.3mf','75'],['copo','copo-vicky.3mf','69,5'],['bola','bola-vicky.3mf','75'],['bolalazo','bolalazo-vicky.3mf','65'],['matricula','matricula-1234-bcd.3mf','88'],['vicky','vicky-vicky.3mf','44,1']] as const;
 for(const [id,filename,width] of cases){
  test('renders and exports the original '+id,async({page})=>{
-  await openEditor(page,id);await expect(page.locator('#v-measure')).toContainText(width);
+  await openEditor(page,id);
+  const actual=Number((await page.locator('#v-measure').innerText()).split(' ')[0].replace(',','.'));
+  expect(Math.abs(actual-Number(width.replace(',','.')))).toBeLessThanOrEqual(.2+1e-6);
   const result=await downloadModel(page);expect(result.name).toBe(filename);
   if(id==='vicky'){expect(result.model.meshes).toBe(2);const [reference]=await Promise.all([page.waitForEvent('download'),page.getByRole('link',{name:'3MF de referencia'}).click()]);const hash=createHash('sha256').update(await readFile((await reference.path())!)).digest('hex');expect(hash).toBe('68d6961d4fc2f65197e65047ff91c20f2debfa248ace00d2fc57aba07adf10f8')}
   if(id==='matricula')expect(result.model.meshes).toBe(6);

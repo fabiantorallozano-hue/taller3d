@@ -30,12 +30,15 @@ for(const [name,font,right] of [
     const ids=['v1','v2','v3'].map(k=>Number(face.getAttribute(k)));
     for(let i=0;i<3;i++){const a=ids[i],b=ids[(i+1)%3];parents[root(a)]=root(b);const k=Math.min(a,b)+':'+Math.max(a,b);edges.set(k,(edges.get(k)||0)+1)}
    }
-   return {extension:right?b1-t1:t0-b0,openEdges:[...edges.values()].filter(n=>n!==2).length,components:new Set(parents.map((_,i)=>root(i))).size,euler:v.length-edges.size+faces.length};
+   const fractional=(el:Element)=>vertices(el).filter(v=>['x','y'].some(k=>Math.abs(Number(v.getAttribute(k))*16-Math.round(Number(v.getAttribute(k))*16))>.02)).length;
+   return {subpixelBase:fractional(base),subpixelText:fractional(text),extension:right?b1-t1:t0-b0,openEdges:[...edges.values()].filter(n=>n!==2).length,components:new Set(parents.map((_,i)=>root(i))).size,euler:v.length-edges.size+faces.length};
   },{xml,right});
   // Diameter 4.5 + outer wall 2.25 + clearance .75 = 7.5 mm,
   // allowing for 1/8 mm rasterization. No separate stalk may remain.
   expect(result.extension).toBeGreaterThan(7.1);
   expect(result.extension).toBeLessThan(8);
+  expect(result.subpixelBase).toBeGreaterThan(20);
+  expect(result.subpixelText).toBeGreaterThan(20);
   expect(result.openEdges).toBe(0);
   expect(result.components).toBe(1);
   expect(result.euler).toBe(0); // one connected solid with a single through-hole

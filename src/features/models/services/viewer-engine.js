@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {smoothWallNormals,renderPixelRatio} from './mesh-quality';
 export function hasWebGL(){try{const c=document.createElement('canvas');const gl=c.getContext('webgl')||c.getContext('experimental-webgl');if(gl){gl.getExtension('WEBGL_lose_context')?.loseContext();return true}return false}catch{return false}}
 export function createViewerEngine(bed,geometry,webgl=true){
   const [BEDX,BEDY,BEDZ]=bed;
@@ -10,10 +11,10 @@ export function createViewerEngine(bed,geometry,webgl=true){
     for(x=-Math.floor(BEDX/20)*10;x<=BEDX/2+.01;x+=10)pts.push(x,0,-BEDY/2,x,0,BEDY/2);
     for(z=-Math.floor(BEDY/20)*10;z<=BEDY/2+.01;z+=10)pts.push(-BEDX/2,0,z,BEDX/2,0,z);
     var lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
-    var lm=new THREE.LineBasicMaterial({color:0x8491a4,transparent:true,opacity:.27,depthWrite:false}),lines=new THREE.LineSegments(lg,lm);g.add(lines);
+    var lm=new THREE.LineBasicMaterial({color:0x8491a4,transparent:true,opacity:.27,depthWrite:false}),lines=new THREE.LineSegments(lg,lm);lines.position.y=-.065;g.add(lines);
     var bx=BEDX/2,bz=BEDY/2,edge=new THREE.BufferGeometry();
     edge.setAttribute('position',new THREE.Float32BufferAttribute([-bx,0,-bz,bx,0,-bz,bx,0,bz,-bx,0,bz],3));
-    var em=new THREE.LineBasicMaterial({color:0x8491a4,transparent:true,opacity:.42});g.add(new THREE.LineLoop(edge,em));
+    var em=new THREE.LineBasicMaterial({color:0x8491a4,transparent:true,opacity:.42});var outline=new THREE.LineLoop(edge,em);outline.position.y=-.065;g.add(outline);
     return {g:g,mat:mat,lm:lm,em:em,key:BEDX+'x'+BEDY,dispose:function(){pg.dispose();lg.dispose();edge.dispose();mat.dispose();lm.dispose();em.dispose()}};
   }
   function meshGroup(parts,thumbnail){
@@ -26,12 +27,12 @@ export function createViewerEngine(bed,geometry,webgl=true){
         a[i*3]=p[0];a[i*3+1]=p[2];a[i*3+2]=-p[1];          /* 3MF (x,y,z) -> three (x,z,-y): z es la altura */
         for(j=0;j<3;j++){if(p[j]<mn[j])mn[j]=p[j];if(p[j]>mx[j])mx[j]=p[j]}
       }
-      var bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(a,3));bg.computeVertexNormals();
+      var bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(a,3));bg.computeVertexNormals();smoothWallNormals(a,bg.getAttribute('normal').array);
       // Three r128 interprets hex channels as linear unless explicitly converted.
       // Keep the selected sRGB filament color and use a fully matte finish.
       var color=new THREE.Color(pt.c).convertSRGBToLinear();
       var mt=thumbnail?new THREE.MeshLambertMaterial({color:color,side:THREE.DoubleSide}):new THREE.MeshStandardMaterial({color:color,roughness:1,metalness:0,side:THREE.DoubleSide});
-      var mesh=new THREE.Mesh(bg,mt);mesh.castShadow=true;mesh.receiveShadow=true;g.add(mesh);geos.push(bg);mats.push(mt);
+      var mesh=new THREE.Mesh(bg,mt);mesh.castShadow=true;mesh.receiveShadow=false;g.add(mesh);geos.push(bg);mats.push(mt);
     });
     var any=g.children.length>0;
     return {g:g,w:any?mx[0]-mn[0]:0,h:any?mx[1]-mn[1]:0,alto:any?mx[2]:0,center:any?new THREE.Vector3((mn[0]+mx[0])/2,(mn[2]+mx[2])/2,-(mn[1]+mx[1])/2):new THREE.Vector3(),radius:any?Math.hypot(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2])/2:25,
@@ -53,7 +54,7 @@ export function createViewerEngine(bed,geometry,webgl=true){
   function vwEnsure(host){
     if(host._vw)return host._vw;
     var r=new THREE.WebGLRenderer({antialias:true,alpha:true});
-    r.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+    r.setPixelRatio(2);
     var c=r.domElement;c.style.cssText='display:block;width:100%;height:100%;touch-action:none';
     host.appendChild(c);
     var sc=new THREE.Scene(),sun=vwLights(sc,r),bed=bedMesh();sc.add(bed.g);
@@ -71,7 +72,8 @@ export function createViewerEngine(bed,geometry,webgl=true){
     var vw=host._vw,v=host._v;if(!vw||!v)return;
     var w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;
     if(vw.bed.key!==BEDX+'x'+BEDY){vw.sc.remove(vw.bed.g);vw.bed.dispose();vw.bed=bedMesh();vw.sc.add(vw.bed.g)}
-    if(vw.width!==w||vw.height!==h){vw.width=w;vw.height=h;vw.r.setSize(w,h,false);vw.cam.aspect=w/h;vw.cam.updateProjectionMatrix();vwFit(host)}
+    var ratio=renderPixelRatio(w,h,window.devicePixelRatio||1,Math.min(4096,vw.r.capabilities.maxTextureSize));
+    if(vw.width!==w||vw.height!==h||vw.r.getPixelRatio()!==ratio){vw.width=w;vw.height=h;vw.r.setPixelRatio(ratio);vw.r.setSize(w,h,false);vw.cam.aspect=w/h;vw.cam.updateProjectionMatrix();vwFit(host)}
     // Keep a single continuous polar range, avoiding the camera flip at the poles.
     var e=THREE.MathUtils.clamp(v.rx,.5,179.5);
     var a=(v.rz||0)*Math.PI/180,b=e*Math.PI/180,d=vwDist(v,vw);

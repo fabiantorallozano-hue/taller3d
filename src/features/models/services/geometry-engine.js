@@ -2,12 +2,13 @@ import marcoUrl from '../assets/marco.png';
 import VICKY_MESH from '../assets/vicky.mesh.json';
 import MATRICULA_MESH from '../assets/matricula.mesh.json';
 import * as THREE from 'three';
+import {traceAlphaContours,relaxContour,contourArea} from './contours';
 import {pv} from './registry.js';
 import {zipMulti,meshXML} from './three-mf.js';
 // Ported geometry, raster and mesh algorithms; isolated per print bed.
 export function createGeometryEngine(bed){
   const [BEDX,BEDY,BEDZ]=bed;
-  var BASE=3,RO=7,RI=2.6,OV=3,GAP=6,MAXP=40,TAM=75,DC=46,MINF=6,S4=6;
+  var BASE=3,RO=7,RI=2.6,OV=3,GAP=6,MAXP=40,TAM=75,DC=46,MINF=6,S4=12;
   var mk=function(t,c){var e=document.createElement(t);if(c)e.className=c;return e};
   /* Geometría de cada pieza (una por línea de texto). Origen = centro del disco; y hacia arriba */
   var mcx=document.createElement('canvas').getContext('2d');
@@ -125,7 +126,7 @@ export function createGeometryEngine(bed){
   marcoImg.src=marcoUrl;
   function pMarco(o,t){
     var k=.7564*pv(o,'esc')/100,W=85.9*k,H=101.1*k,B=pv(o,'base'),w100=m100(o.font,t),fs=Math.max(MINF,Math.min(15*k,56*k*100/w100));
-    return {w:W,h:H,S:6,largo:w100*fs/100>58*k,parts:[
+    return {w:W,h:H,S:S4,largo:w100*fs/100>58*k,parts:[
       {n:'Marco',c:o.cb,z0:0,z1:B,draw:function(g){g.imageSmoothingQuality='high';if(marcoImg.complete&&marcoImg.naturalWidth)g.drawImage(marcoImg,0,0,W,H)}},
       {n:'Nombre',c:o.cl,z0:B-.3,z1:B+RZ(o),draw:function(g){dibT(g,t,o.font,fs,W/2,69.9*k)}}]};
   }
@@ -216,7 +217,7 @@ export function createGeometryEngine(bed){
         grids.forEach(function(q,i){parts.push({n:names[i],c:colors[i],z0:B,z1:B+R,canvas:q.canvas,mask:q.mask,S:q.S})});
       }
     }
-    return {w:W,h:H,S:8,parts:parts,largo:fs<5*e,alto:B+R};
+    return {w:W,h:H,S:16,parts:parts,largo:fs<5*e,alto:B+R};
   }
   /* Cuadrícula cerrada: las tapas y paredes comparten las mismas aristas. */
   function matriculaExtruir(p,pt){
@@ -243,7 +244,7 @@ export function createGeometryEngine(bed){
       if(pt.mesh){
         var v=pt.mesh.v.map(function(q){return [q[0]*pt.scale+p.px,q[1]*pt.scale+p.py,pt.z0+(q[2]-(pt.sourceZ0!==undefined?pt.sourceZ0:pt.z0===0?0:2.4))/(pt.sourceHeight|| (pt.z0===0?2.4:.8))*(pt.z1-pt.z0)]});
         pt.mesh.t.forEach(function(t){g.tris.push(v[t[0]],v[t[1]],v[t[2]])});
-      }else{var tr=o.tipo==='vicky'?vickyExtruir(p,pt):matriculaExtruir(p,pt);for(var j=0;j<tr.length;j++)g.tris.push(tr[j])}
+      }else{var tr=pt.mask?matriculaExtruir(p,pt):extrudeMaskContour(p,pt);for(var j=0;j<tr.length;j++)g.tris.push(tr[j])}
     })});return {parts:order.filter(function(g){return g.tris.length}),n:ps.length,largos:layout.largos,layout:layout};
   }
   function generarMatricula(o,hook){
@@ -319,8 +320,8 @@ export function createGeometryEngine(bed){
   // every filled pixel. Flat faces are triangulated once, retaining the holes.
 
   // Compact fallback with matching horizontal strip boundaries; no T junctions.
-  function vickyStrips(p,pt){
-    var c=maskCanvas(p,pt),w=c.width,h=c.height,S=p.S,m=vickyMask(c),out=[],rows=[];
+  function extrudeMaskStrips(p,pt){
+    var c=maskCanvas(p,pt),w=c.width,h=c.height,S=pt.S||p.S||S4,m=vickyMask(c),out=[],rows=[];
     for(var pass=0;pass<4;pass++){
       var change=false;
       for(var y=0;y<h-1;y++)for(var x=0;x<w-1;x++){var k=y*w+x,a=m[k],b=m[k+1],d=m[k+w],e=m[k+w+1];
@@ -349,64 +350,69 @@ export function createGeometryEngine(bed){
     return out;
   }
 
-  function vickyExtruir(p,pt){
-    if(typeof THREE==='undefined'||!THREE.ShapeUtils)return vickyStrips(p,pt);
-    var c=maskCanvas(p,pt),w=c.width,h=c.height,S=p.S,m=vickyMask(c),out=[],loops=[],edges=new Map();
-    function on(x,y){return x>=0&&y>=0&&x<w&&y<h&&m[y*w+x]}
-    // Resolve corner-only contacts before tracing boundaries.
-    for(var pass=0;pass<4;pass++){
-      var changed=false;
-      for(var y=0;y<h-1;y++)for(var x=0;x<w-1;x++){var k=y*w+x,a=m[k],b=m[k+1],d=m[k+w],e=m[k+w+1];
-        if(a&&e&&!b&&!d){m[k+1]=1;changed=true}else if(b&&d&&!a&&!e){m[k]=1;changed=true}}
-      if(!changed)break;
-    }
-    function id(x,y){return y*(w+1)+x}
-    function xy(k){return [k%(w+1),Math.floor(k/(w+1))]}
-    function add(ax,ay,bx,by){var a=id(ax,ay);if(edges.has(a))throw Error('contour');edges.set(a,id(bx,by))}
-    function area(a){var sum=0;for(var i=0;i<a.length;i++){var b=a[(i+1)%a.length];sum+=a[i][0]*b[1]-b[0]*a[i][1]}return sum/2}
+  function extrudeMaskContour(p,pt){
+    var c=maskCanvas(p,pt),w=c.width,h=c.height,S=pt.S||p.S||S4;
+    var rgba=c.getContext('2d').getImageData(0,0,w,h).data,alpha=new Uint8Array(w*h);
+    for(var i=0;i<alpha.length;i++)alpha[i]=rgba[4*i+3];
     function contains(poly,p){var inside=false;for(var i=0,j=poly.length-1;i<poly.length;j=i++){var a=poly[i],b=poly[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])inside=!inside}return inside}
+    // Match the exact quantization of meshXML before triangulating so that
+    // nearly coincident sample intersections never collapse during export.
+    function snap(a){return [Math.round(a[0]/S*1000)/1000*S,Math.round(a[1]/S*1000)/1000*S]}
     function P(a,z){return [a[0]/S-p.w/2+p.px,p.h/2-a[1]/S+p.py,z]}
-    function tri(a,b,c){out.push(a,b,c)}
-    try{
-      for(var y=0;y<h;y++)for(var x=0;x<w;x++)if(on(x,y)){
-        if(!on(x,y-1))add(x,y,x+1,y);
-        if(!on(x+1,y))add(x+1,y,x+1,y+1);
-        if(!on(x,y+1))add(x+1,y+1,x,y+1);
-        if(!on(x-1,y))add(x,y+1,x,y);
+    function cross(a,b,c){return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])}
+    function clean(loop){
+      var list=[];
+      loop.map(snap).forEach(function(q){var last=list[list.length-1];if(!last||q[0]!==last[0]||q[1]!==last[1])list.push(q)});
+      if(list.length>1&&list[0][0]===list[list.length-1][0]&&list[0][1]===list[list.length-1][1])list.pop();
+      var changed=true;
+      while(changed&&list.length>3){
+        var next=list.filter(function(q,i){var a=list[(i+list.length-1)%list.length],b=list[(i+1)%list.length];return Math.abs(cross(a,q,b))>1e-8});
+        changed=next.length!==list.length;list=next;
       }
-      while(edges.size){
-        var start=edges.keys().next().value,k=start,loop=[];
-        do{loop.push(xy(k));var n=edges.get(k);if(n===undefined)throw Error('open contour');edges.delete(k);k=n}while(k!==start);
-        var clean=loop.filter(function(b,i){var a=loop[(i+loop.length-1)%loop.length],c=loop[(i+1)%loop.length];return (b[0]-a[0])*(c[1]-b[1])!==(b[1]-a[1])*(c[0]-b[0])});
-        if(clean.length>=3)loops.push({p:clean,area:area(clean),holes:[]});
-      }
+      return list;
+    }
+    function build(raw,smooth){
+      var out=[],loops=raw.map(function(l){var q=clean(smooth?relaxContour(l,S):l);return {p:q,area:contourArea(q),holes:[]}});
+      if(loops.some(l=>l.p.length<3||!l.area))throw Error('small contour');
       var outer=loops.filter(l=>l.area>0),holes=loops.filter(l=>l.area<0);
       holes.forEach(function(h){var owner=outer.filter(o=>contains(o.p,h.p[0])).sort((a,b)=>a.area-b.area)[0];if(!owner)throw Error('orphan hole');owner.holes.push(h.p)});
       outer.forEach(function(o){
         var all=[o.p].concat(o.holes),points=all.flat(),vec=a=>a.map(v=>new THREE.Vector2(v[0],v[1]));
-        var faces=THREE.ShapeUtils.triangulateShape(vec(o.p),o.holes.map(vec));
-        faces.forEach(function(t){var a=points[t[0]],b=points[t[1]],c=points[t[2]];
-          var cross=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);if(!cross)return;
-          if(cross>0){var tmp=b;b=c;c=tmp}
-          tri(P(a,pt.z1),P(b,pt.z1),P(c,pt.z1));tri(P(a,pt.z0),P(c,pt.z0),P(b,pt.z0));
+        var faces=THREE.ShapeUtils.triangulateShape(vec(o.p),o.holes.map(vec)),surface=0;
+        faces.forEach(function(t){var a=points[t[0]],b=points[t[1]],c=points[t[2]],sign=cross(a,b,c);
+          if(Math.abs(sign)<1e-8)throw Error('degenerate cap');
+          surface+=Math.abs(sign)/2;
+          if(sign>0){var tmp=b;b=c;c=tmp}
+          out.push(P(a,pt.z1),P(b,pt.z1),P(c,pt.z1),P(a,pt.z0),P(c,pt.z0),P(b,pt.z0));
         });
-        all.forEach(function(l){for(var i=0;i<l.length;i++){var a=l[i],b=l[(i+1)%l.length];tri(P(a,pt.z0),P(a,pt.z1),P(b,pt.z1));tri(P(a,pt.z0),P(b,pt.z1),P(b,pt.z0))}});
+        var expected=all.reduce((a,l)=>a+contourArea(l),0);
+        if(Math.abs(surface-expected)>Math.max(.001,expected*.0001))throw Error('cap area mismatch');
+        all.forEach(function(l){for(var i=0;i<l.length;i++){var a=l[i],b=l[(i+1)%l.length];out.push(P(a,pt.z0),P(a,pt.z1),P(b,pt.z1),P(a,pt.z0),P(b,pt.z1),P(b,pt.z0))}});
       });
-      // Validate every mesh edge; keep the watertight grid fallback when a
-      // triangulator removes a boundary point or encounters unusual glyphs.
       var counts=new Map();
       function key(v){return v.map(n=>Math.round(n*1000)).join(',')}
       for(var i=0;i<out.length;i+=3){
         var a=key(out[i]),b=key(out[i+1]),c=key(out[i+2]);if(a===b||b===c||a===c)throw Error('degenerate');
         [[a,b],[b,c],[c,a]].forEach(e=>{var k=e.sort().join('|');counts.set(k,(counts.get(k)||0)+1)});
       }
-      if(!out.length||Array.from(counts.values()).some(n=>n!==2))throw Error('open mesh');
+      if(Array.from(counts.values()).some(n=>n!==2))throw Error('open mesh');
       return out;
-    }catch(e){return vickyStrips(p,pt)}
+    }
+    try{
+      var raw=traceAlphaContours(alpha,w,h,false);
+      if(!raw.length)return extrudeMaskStrips(p,pt);
+      var filtered=traceAlphaContours(alpha,w,h,true);
+      // Do not discard fine marks or close holes during filtering.
+      var signature=l=>l.map(p=>Math.sign(contourArea(p))).sort().join(',');
+      if(signature(raw)===signature(filtered)){
+        try{return build(filtered,true)}catch(e){}
+      }
+      try{return build(raw,true)}catch(e){return build(raw,false)}
+    }catch(e){return extrudeMaskStrips(p,pt)}
   }
 
   function pVicky(o,t){
-    var e=+pv(o,'esc')/100,B=+pv(o,'base'),R=Math.max(.4,+o.rel||1.2),border=+pv(o,'borde')*e,hole=+pv(o,'agj')*e/2,right=!!pv(o,'lado'),S=8;
+    var e=+pv(o,'esc')/100,B=+pv(o,'base'),R=Math.max(.4,+o.rel||1.2),border=+pv(o,'borde')*e,hole=+pv(o,'agj')*e/2,right=!!pv(o,'lado'),S=16;
     var exact=t==='Vicky'&&o.font==='Original 3MF'&&+pv(o,'borde')===3&&+pv(o,'agj')===4.5&&!right;
     if(exact){
       var W=44.128*e,H=25.0744*e;
@@ -450,9 +456,10 @@ export function createGeometryEngine(bed){
     var x0=ww,y0=hh,x1=0,y1=0;
     for(var y=0;y<hh;y++)for(var x=0;x<ww;x++)if(bm[y*ww+x]||lm[y*ww+x]){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x+1);y1=Math.max(y1,y+1)}
     if(x1<=x0||y1<=y0)throw new Error('vacio');
-    function crop(m){var c=document.createElement('canvas');c.width=x1-x0;c.height=y1-y0;var out=new Uint8Array(c.width*c.height);for(var y=0;y<c.height;y++)out.set(m.subarray((y+y0)*ww+x0,(y+y0)*ww+x1),y*c.width);vickyPaint(c,out);return c}
+    x0=Math.max(0,x0-2);y0=Math.max(0,y0-2);x1=Math.min(ww,x1+2);y1=Math.min(hh,y1+2);
+    function crop(source){var c=document.createElement('canvas');c.width=x1-x0;c.height=y1-y0;c.getContext('2d').drawImage(source,x0,y0,c.width,c.height,0,0,c.width,c.height);return c}
     W=(x1-x0)/S;H=(y1-y0)/S;
-    return {w:W,h:H,S:S,alto:B+R,largo:str!==String(t).trim(),parts:[{n:'Base',c:o.cb,z0:0,z1:B,canvas:crop(bm),S:S},{n:'Letras',c:o.cl,z0:B,z1:B+R,canvas:crop(lm),S:S}]};
+    return {w:W,h:H,S:S,alto:B+R,largo:str!==String(t).trim(),parts:[{n:'Base',c:o.cb,z0:0,z1:B,canvas:crop(base.c),S:S},{n:'Letras',c:o.cl,z0:B,z1:B+R,canvas:crop(letters.c),S:S}]};
   }
 
   function piezasK(o){
@@ -460,65 +467,6 @@ export function createGeometryEngine(bed){
     L.forEach(function(p){p.x0=-p.w/2;p.x1=p.w/2;p.y0=-p.h/2;p.y1=p.h/2});return L;
   }
   function maskCanvas(p,pt){if(pt.canvas)return pt.canvas;var q=cv(p.w,p.h,p.S);pt.draw(q.g);return q.c}
-  function prismaK(tr,m,W,H,X,Y,z0,z1){
-    function Q(a,b,c,d){tr.push(a,b,c,a,c,d)}
-    var x,y,x0,y0,t;
-    for(y=0;y<H;y++){x=0;while(x<W){if(m[y*W+x]){x0=x;while(x<W&&m[y*W+x])x++;
-      Q([X(x0),Y(y+1),z1],[X(x),Y(y+1),z1],[X(x),Y(y),z1],[X(x0),Y(y),z1]);
-      Q([X(x0),Y(y+1),z0],[X(x0),Y(y),z0],[X(x),Y(y),z0],[X(x),Y(y+1),z0]);}else x++}}
-    var tv=function(xx,yy){var l=xx>0&&m[yy*W+xx-1],r=xx<W&&m[yy*W+xx];return l&&!r?1:(!l&&r?-1:0)};
-    for(x=0;x<=W;x++){y=0;while(y<H){t=tv(x,y);if(t){y0=y;while(y<H&&tv(x,y)===t)y++;
-      var xw=X(x),yl=Y(y),yh=Y(y0),a=[xw,yl,z0],b=[xw,yh,z0],c=[xw,yh,z1],d=[xw,yl,z1];
-      if(t===1)Q(a,b,c,d);else Q(a,d,c,b)}else y++}}
-    var th=function(xx,yy){var u=yy>0&&m[(yy-1)*W+xx],d=yy<H&&m[yy*W+xx];return u&&!d?-1:(!u&&d?1:0)};
-    for(y=0;y<=H;y++){x=0;while(x<W){t=th(x,y);if(t){x0=x;while(x<W&&th(x,y)===t)x++;
-      var yw=Y(y),xa=X(x0),xb=X(x),a2=[xb,yw,z0],b2=[xa,yw,z0],c2=[xa,yw,z1],d2=[xb,yw,z1];
-      if(t===1)Q(a2,b2,c2,d2);else Q(a2,d2,c2,b2)}else x++}}
-  }
-/* Cierra uniones en T: divide los triángulos que tienen una arista abierta
-   con vértices de otro triángulo encima, para que la malla quede cerrada.
-   tr: lista plana de puntos [x,y,z]; cada 3 consecutivos forman un triángulo. */
-function cerrarMalla(tr){
-  var key=function(p){return Math.round(p[0]*1000)+','+Math.round(p[1]*1000)+','+Math.round(p[2]*1000)};
-  var ek=function(a,b){return a<b?a+'|'+b:b+'|'+a};
-  var cnt={},U=[],idx={},i,j,t,a,b,c,ka,kb,kc;
-  for(i=0;i<tr.length;i+=3){
-    t=[tr[i],tr[i+1],tr[i+2]];
-    t.forEach(function(p){var k=key(p);if(idx[k]===undefined){idx[k]=U.length;U.push(p)}});
-  }
-  var ids=[];
-  for(i=0;i<tr.length;i+=3){
-    a=idx[key(tr[i])];b=idx[key(tr[i+1])];c=idx[key(tr[i+2])];ids.push([a,b,c]);
-    [[a,b],[b,c],[c,a]].forEach(function(e){var k=ek(e[0],e[1]);cnt[k]=(cnt[k]||0)+1});
-  }
-  var esAbierta=function(u,v){return cnt[ek(u,v)]===1};
-  var out=[];
-  ids.forEach(function(tri){
-    var A=tri[0],Bi=tri[1],C=tri[2],ed=[[A,Bi],[Bi,C],[C,A]];
-    if(!(esAbierta(A,Bi)||esAbierta(Bi,C)||esAbierta(C,A))){
-      out.push(U[A],U[Bi],U[C]);return;
-    }
-    var seq=[];
-    ed.forEach(function(e){
-      var p=U[e[0]],q=U[e[1]],d=[q[0]-p[0],q[1]-p[1],q[2]-p[2]],L2=d[0]*d[0]+d[1]*d[1]+d[2]*d[2],ins=[];
-      seq.push(e[0]);
-      if(esAbierta(e[0],e[1])){
-        for(j=0;j<U.length;j++){
-          if(j===e[0]||j===e[1])continue;
-          var w=U[j],r=[w[0]-p[0],w[1]-p[1],w[2]-p[2]];
-          var cx=d[1]*r[2]-d[2]*r[1],cy=d[2]*r[0]-d[0]*r[2],cz=d[0]*r[1]-d[1]*r[0];
-          if(Math.sqrt(cx*cx+cy*cy+cz*cz)>1e-3)continue;
-          var s=(r[0]*d[0]+r[1]*d[1]+r[2]*d[2])/L2;
-          if(s>1e-6&&s<1-1e-6)ins.push([s,j]);
-        }
-        ins.sort(function(x,y){return x[0]-y[0]});
-        ins.forEach(function(x){seq.push(x[1])});
-      }
-    });
-    for(var k=1;k<seq.length-1;k++)out.push(U[seq[0]],U[seq[k]],U[seq[k+1]]);
-  });
-  return out;
-}
   function generarK(o,hook){
     if(o.tipo==='matricula'||o.tipo==='vicky')return generarMatricula(o,hook);
     var pre=Promise.all([document.fonts?.load('40px "'+o.font+'"').catch(()=>{}),o.tipo==='bolalazo'?marcoImg.decode().catch(()=>{}):Promise.resolve()]);
@@ -526,12 +474,10 @@ function cerrarMalla(tr){
       var ps=piezasK(o),tr=[],nom=[],col=[],layout=colocar(ps);if(!hook&&(!layout.cabe||+pv(o,'base')+RZ(o)>BEDZ))throw new Error('no-cabe');
       ps.forEach(function(p){p.parts.forEach(function(pt,k){
         if(!tr[k]){tr[k]=[];nom[k]=pt.n;col[k]=pt.c}
-        var c=maskCanvas(p,pt),W=c.width,H=c.height,d=c.getContext('2d').getImageData(0,0,W,H).data,m=new Uint8Array(W*H),q,any=false;
-        for(q=0;q<m.length;q++)if(d[q*4+3]>127){m[q]=1;any=true}
-        if(any)prismaK(tr[k],m,W,H,function(x){return x/(p.S||S4)-p.w/2+p.px},function(y){return p.h/2-y/(p.S||S4)+p.py},pt.z0,pt.z1);
+        var triangles=extrudeMaskContour(p,pt);
+        for(var j=0;j<triangles.length;j++)tr[k].push(triangles[j]);
       })});
       if(hook){hook({parts:nom.map(function(nm,k){return {n:nm,c:col[k],tris:tr[k]||[]}}),n:ps.length,largos:ps.filter(function(p){return p.largo}).length});return}
-      tr=tr.map(function(x){return cerrarMalla(x||[])});
       var bm='',ob='',comp='',n=nom.length,k;
       for(k=0;k<n;k++){bm+='<base name="'+nom[k]+'" displaycolor="'+col[k].toUpperCase()+'"/>';ob+='<object id="'+(k+2)+'" name="'+nom[k]+'" type="model" pid="1" pindex="'+k+'">'+meshXML(tr[k],1,k)+'</object>';comp+='<component objectid="'+(k+2)+'"/>'}
       var ct='<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>';
@@ -543,98 +489,36 @@ function cerrarMalla(tr){
   function generar3MF(o,hook){
     var pre=Promise.all([document.fonts?.load('40px "'+o.font+'"').catch(()=>{}),o.tipo==='bolalazo'?marcoImg.decode().catch(()=>{}):Promise.resolve()]);
     return pre.catch(function(){}).then(function(){
-      var ht=o.rel<=0?.6:o.rel,ps=piezas(o),trisBase=[],trisLetras=[],target=trisBase,offx=0,offy=0,algo=false;
+      var ht=o.rel<=0?.6:o.rel,ps=piezas(o),trisBase=[],trisLetras=[],algo=false;
       var layout=colocar(ps);if(!hook&&(!layout.cabe||BASE+ht>BEDZ))throw new Error('no-cabe');
-      function T(a,b,c){[a,b,c].forEach(function(v){target.push([v[0]+offx,v[1]+offy,v[2]])})}
-      function Q(a,b,c,d){T(a,b,c);T(a,c,d)}
-      /* Prisma a partir de una máscara de píxeles: tapa superior, (inferior) y paredes */
-      function prisma(m,Wp,Hp,X,Y,z0,z1,bottom){
-        var x,y,x0,y0,t;
-        for(y=0;y<Hp;y++){x=0;while(x<Wp){
-          if(m[y*Wp+x]){x0=x;while(x<Wp&&m[y*Wp+x])x++;
-            Q([X(x0),Y(y+1),z1],[X(x),Y(y+1),z1],[X(x),Y(y),z1],[X(x0),Y(y),z1]);
-            if(bottom)Q([X(x0),Y(y+1),z0],[X(x0),Y(y),z0],[X(x),Y(y),z0],[X(x),Y(y+1),z0]);
-          }else x++;
-        }}
-        function tv(xx,yy){var l=xx>0&&m[yy*Wp+xx-1],rr=xx<Wp&&m[yy*Wp+xx];return l&&!rr?1:(!l&&rr?-1:0)}
-        for(x=0;x<=Wp;x++){y=0;while(y<Hp){
-          t=tv(x,y);
-          if(t){y0=y;while(y<Hp&&tv(x,y)===t)y++;
-            var xw=X(x),yl=Y(y),yh=Y(y0),a=[xw,yl,z0],b=[xw,yh,z0],c=[xw,yh,z1],d=[xw,yl,z1];
-            if(t===1)Q(a,b,c,d);else Q(a,d,c,b);
-          }else y++;
-        }}
-        function th(xx,yy){var u=yy>0&&m[(yy-1)*Wp+xx],d=yy<Hp&&m[yy*Wp+xx];return u&&!d?-1:(!u&&d?1:0)}
-        for(y=0;y<=Hp;y++){x=0;while(x<Wp){
-          t=th(x,y);
-          if(t){x0=x;while(x<Wp&&th(x,y)===t)x++;
-            var yw=Y(y),xa=X(x0),xb=X(x),a2=[xb,yw,z0],b2=[xa,yw,z0],c2=[xa,yw,z1],d2=[xb,yw,z1];
-            if(t===1)Q(a2,b2,c2,d2);else Q(a2,d2,c2,b2);
-          }else x++;
-        }}
-      }
-      function discoBase(R){
-        var P=[],q,i;
-        for(q=0;q<96;q++){var ang=q*2*Math.PI/96;P.push([R*Math.cos(ang),R*Math.sin(ang)])}
-        var c0=[0,0,0],c1=[0,0,BASE];
-        for(i=0;i<P.length;i++){
-          var a=P[i],n=P[(i+1)%P.length];
-          T(c0,[n[0],n[1],0],[a[0],a[1],0]);
-          T(c1,[a[0],a[1],BASE],[n[0],n[1],BASE]);
-          Q([a[0],a[1],0],[n[0],n[1],0],[n[0],n[1],BASE],[a[0],a[1],BASE]);
-        }
-      }
-      function anilla(cy){
-        var NA=40,k;
-        for(k=0;k<NA;k++){
-          var a0=k*2*Math.PI/NA,a1=(k+1)*2*Math.PI/NA,c0=Math.cos(a0),s0=Math.sin(a0),c1=Math.cos(a1),s1=Math.sin(a1);
-          var o0=[RO*c0,cy+RO*s0],o1=[RO*c1,cy+RO*s1],i0=[RI*c0,cy+RI*s0],i1=[RI*c1,cy+RI*s1];
-          Q([o0[0],o0[1],BASE],[o1[0],o1[1],BASE],[i1[0],i1[1],BASE],[i0[0],i0[1],BASE]);
-          Q([o0[0],o0[1],0],[i0[0],i0[1],0],[i1[0],i1[1],0],[o1[0],o1[1],0]);
-          Q([o0[0],o0[1],0],[o1[0],o1[1],0],[o1[0],o1[1],BASE],[o0[0],o0[1],BASE]);
-          Q([i0[0],i0[1],0],[i0[0],i0[1],BASE],[i1[0],i1[1],BASE],[i1[0],i1[1],0]);
-        }
-      }
-      function copoBase(p){
-        var b=p.sb,W=b.x1-b.x0,H=b.y1-b.y0,S=Math.min(4,3000/Math.max(W,H)),Wp=Math.ceil(W*S),Hp=Math.ceil(H*S);
-        var cv=document.createElement('canvas'),g=cv.getContext('2d'),k;
-        cv.width=Wp;cv.height=Hp;g.fillStyle='#000';g.strokeStyle='#000';g.lineCap='round';
-        var px=function(x){return (x-b.x0)*S},py=function(y){return (b.y1-y)*S};
-        p.pr.forEach(function(e){
-          if(e.c){g.beginPath();g.arc(px(0),py(0),e.c[2]*S,0,2*Math.PI);g.fill()}
-          else{g.lineWidth=e.l[4]*S;g.beginPath();g.moveTo(px(e.l[0]),py(e.l[1]));g.lineTo(px(e.l[2]),py(e.l[3]));g.stroke()}
+      function append(target,triangles){for(var i=0;i<triangles.length;i++)target.push(triangles[i])}
+      function solidBase(p){
+        var W=p.x1-p.x0,H=p.y1-p.y0,centerX=(p.x0+p.x1)/2,centerY=(p.y0+p.y1)/2;
+        var q=cv(W,H,S4),g=q.g;
+        g.translate(-p.x0,p.y1);g.fillStyle='#000';g.strokeStyle='#000';g.lineCap='round';
+        function circle(x,y,r){g.beginPath();g.arc(x,-y,r,0,Math.PI*2);g.fill()}
+        if(p.pr)p.pr.forEach(function(e){
+          if(e.c)circle(e.c[0],e.c[1],e.c[2]);
+          else{g.lineWidth=e.l[4];g.beginPath();g.moveTo(e.l[0],-e.l[1]);g.lineTo(e.l[2],-e.l[3]);g.stroke()}
         });
-        var im=g.getImageData(0,0,Wp,Hp).data,m=new Uint8Array(Wp*Hp);
-        for(k=0;k<m.length;k++){if(im[k*4+3]>127)m[k]=1}
-        prisma(m,Wp,Hp,function(x){return x/S+b.x0},function(y){return b.y1-y/S},0,BASE,true);
+        else circle(0,0,p.D/2);
+        circle(0,p.ry,RO);hueco(g,0,-p.ry,RI);
+        append(trisBase,extrudeMaskContour({w:W,h:H,S:S4,px:p.px+centerX,py:p.py+centerY},{canvas:q.c,z0:0,z1:BASE}));
       }
       function letras(p){
-        var D=p.D,size=p.fs,S=Math.min(4,3000/D),Wp=Math.ceil(D*S),Hp=Wp,Wm=Wp/S,Hm=Hp/S;
-        var cv=document.createElement('canvas'),cx=cv.getContext('2d'),i;
-        cv.width=Wp;cv.height=Hp;
-        cx.font=(size*S)+'px "'+o.font+'", sans-serif';cx.textAlign='center';cx.textBaseline='alphabetic';cx.fillStyle='#000';
-        var me=cx.measureText(p.t),by=Hp/2+(me.actualBoundingBoxAscent-me.actualBoundingBoxDescent)/2;
-        cx.fillText(p.t,Wp/2,by);
-        if(o.gr>0){cx.lineWidth=o.gr*S;cx.lineJoin='round';cx.strokeStyle='#000';cx.strokeText(p.t,Wp/2,by)}
-        var im=cx.getImageData(0,0,Wp,Hp).data,m=new Uint8Array(Wp*Hp),any=false;
-        for(i=0;i<m.length;i++){if(im[i*4+3]>127){m[i]=1;any=true}}
-        if(!any)return;
-        algo=true;
-        /* Las letras empiezan en la superficie de la base (z=BASE) para evitar solapamientos de color en Bambu Studio */
-        prisma(m,Wp,Hp,function(x){return x/S-Wm/2},function(y){return Hm/2-y/S},BASE,BASE+ht,true);
+        var D=p.D,q=cv(D,D,16),cx=q.g;
+        dibT(cx,p.t,o.font,p.fs,D/2,D/2);
+        if(o.gr>0){
+          cx.font=p.fs+'px "'+o.font+'", sans-serif';cx.textAlign='center';cx.textBaseline='alphabetic';
+          var me=cx.measureText(p.t),by=D/2+(me.actualBoundingBoxAscent-me.actualBoundingBoxDescent)/2;
+          cx.lineWidth=o.gr;cx.lineJoin='round';cx.strokeStyle='#000';cx.strokeText(p.t,D/2,by);
+        }
+        var triangles=extrudeMaskContour({w:D,h:D,S:16,px:p.px,py:p.py},{canvas:q.c,z0:BASE,z1:BASE+ht});
+        if(triangles.length){algo=true;append(trisLetras,triangles)}
       }
-      ps.forEach(function(p){
-        offx=p.px;offy=p.py;
-        target=trisBase;
-        if(o.forma==='copo')copoBase(p);else discoBase(p.D/2);
-        anilla(p.ry);
-        target=trisLetras;
-        letras(p);
-      });
+      ps.forEach(function(p){solidBase(p);letras(p)});
       if(!algo)throw new Error('vacio');
-
-      if(hook){hook({parts:[{n:'Pieza',c:o.cb,tris:trisBase},{n:'Letras',c:o.cl,tris:trisLetras}],n:ps.length,largos:ps.filter(function(p){return p.largo}).length});return}
-      trisBase=cerrarMalla(trisBase);trisLetras=cerrarMalla(trisLetras);
+      if(hook){hook({parts:[{n:'Pieza',c:o.cb,tris:trisBase},{n:'Letras',c:o.cl,tris:trisLetras}],n:ps.length,largos:layout.largos});return}
       var colBase=o.cb.toUpperCase();
       var colLetras=o.cl.toUpperCase();
       var ct='<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>';
