@@ -5,6 +5,10 @@ export function createModel(id:ModelId,patch:Partial<ModelConfig>={}):ModelConfi
  for(const p of PARAMS[id]??[]){
   const value=m[p.k];if(value===undefined||typeof value!==typeof p.d)Object.assign(m,{[p.k]:p.d});
  }
+ if(id==='qrcode'){
+  if(typeof m.t!=='string')m.t=DEF.qrcode.t!;
+  if(!['L','M','Q','H'].includes(m.qrCorrection??''))m.qrCorrection='M';
+ }
  return m;
 }
 export function loadModels(){
@@ -18,5 +22,5 @@ export function loadPrinter(){try{const n=Number(localStorage.getItem('t3d-impre
 export function savePrinter(i:number){try{localStorage.setItem('t3d-impresora',String(i))}catch{}}
 export function printerBed(i:number):Bed{const p=IMPS[i]??IMPS[0];return [p[1],p[2],p[3]]}
 export function sourceFont(o:ModelConfig){return o.font==='Original 3MF'?(o.forma==='vicky'?'Pacifico':'Rubik'):o.font}
-export function fileName(o:ModelConfig){const ls=lines(o),slug=ls[0].normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase()||'adorno';return (o.tipo?o.forma:o.forma==='copo'?'copo':'adorno')+'-'+slug+(ls.length>1?'-x'+ls.length:'')+'.3mf'}
+export function fileName(o:ModelConfig){if(o.forma==='qrcode')return 'codigo-qr.3mf';const ls=lines(o),slug=ls[0].normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase()||'adorno';return (o.tipo?o.forma:o.forma==='copo'?'copo':'adorno')+'-'+slug+(ls.length>1?'-x'+ls.length:'')+'.3mf'}
 export function parameterValue(o:ModelConfig,k:ParamKey){return o[k]??PARAMS[o.forma]?.find(p=>p.k===k)?.d}

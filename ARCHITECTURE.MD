@@ -4,7 +4,7 @@ Este documento describe la arquitectura que existe en el repositorio, sus contra
 
 ## 1. Contexto y decisiones
 
-Taller 3D es una SPA estática: catálogo de seis modelos, edición paramétrica, renderizado 3D, exportación 3MF, cálculo de precios y facturas. Los datos se procesan en el navegador; actualmente no hay backend, autenticación, base de datos ni API propia. El usuario puede usar fuentes de Google o cargar temporalmente las suyas.
+Taller 3D es una SPA estática: catálogo de siete modelos, edición paramétrica, renderizado 3D, exportación 3MF, cálculo de precios y facturas. Los datos se procesan en el navegador; actualmente no hay backend, autenticación, base de datos ni API propia. El usuario puede usar fuentes de Google o cargar temporalmente las suyas.
 
 | Tecnología | Versión fijada | Decisión |
 | --- | --- | --- |
@@ -58,12 +58,14 @@ PaginaWeb/
           ModelEditor.tsx
           ModelParameters.tsx
           ModelSettings.tsx
+          QrSettings.tsx
           Viewer3D.tsx
           PrinterSelect.tsx
           DownloadControls.tsx
           Recommendations.tsx
         services/
           registry.ts
+          qr.ts                    # codificación y geometría QR analítica
           catalog.ts
           fonts.ts
           model-runtime.ts
@@ -218,3 +220,13 @@ La prueba histórica tests/browser-smoke.mjs se conserva como diagnóstico opcio
 La suite completa contiene 77 casos: 52 unitarios, 14 de integracion y 11 E2E. Todos pasaron en Node 24.18.0, Windows y Chromium de Playwright, incluyendo el proyecto sin WebGL. TypeScript de aplicacion y pruebas y build pasaron.
 
 Cobertura V8 (unitarias + integracion, excluye la ejecucion E2E): 14,53 % de sentencias, 15,14 % de ramas, 25,84 % de funciones y 17,20 % de lineas. pricing.ts, invoice.ts y three-mf.js alcanzan 100 % de lineas; catalog.ts y profiles.ts tambien alcanzan 100 % de lineas en esta ejecucion. Los motores 3D de gran tamano no son ejecutados por jsdom. Para aumentar la cobertura de forma util, extraer algoritmos puros, tipar sus contratos y probar casos limite; no excluir el motor del informe solo para mejorar el porcentaje. El informe es una linea base, no una garantia de ausencia de defectos.
+
+## 9. Modelo de código QR personalizable
+
+El identificador estable es `qrcode`, categoría Utilidades, con etiquetas QR, Multicolor y Relieve. El archivo proporcionado de MakerWorld (autor indicado Mike33D, Standard Digital File License) sirve como referencia dimensional: 62 x 62 x 2,4 mm, base de 1,6 mm y relieve de 0,8 mm. No se incorpora su fichero ni su malla al repositorio; el modelo se genera de forma independiente, con cuatro módulos de margen y colores blanco/negro por defecto.
+
+- `types.ts` y `registry.ts`: contrato de contenido, tamaño, corrección L/M/Q/H, base, relieve y colores.
+- `components/QrSettings.tsx`: formulario lateral específico, sin controles de tipografía.
+- `services/qr.ts`: servicio sin DOM, `qrcode@1.5.4` (MIT) para codificar UTF-8 y generar placa y módulos; geometría de rectángulos exactos con microchaflán exclusivamente en contactos diagonales. No suavizar estos bordes como texto. Exporta dos piezas mediante el serializador 3MF común. El motor lo invoca explícitamente en vista previa y exportación; el fallback CSS utiliza la misma matriz.
+- Valida contenido no vacío y hasta 500 bytes UTF-8, tamaño de módulo mínimo de 0,8 mm al exportar y volumen de impresora. El contenido se guarda en localStorage, no se envía a servicios externos; no introducir datos privados. El archivo de salida no guarda el texto como metadata, pero el QR sí codifica ese texto.
+- `@types/qrcode@1.5.6` y `jsqr@1.4.0` son dependencias de desarrollo. Las pruebas unitarias rasterizan las caras superiores de las mallas reales y decodifican con jsQR; comprueban orientación y aristas cerradas, ZIP y límites. Integración y Playwright cubren menú, persistencia, descarga y fallback. No sustituye una prueba de lectura de la pieza física.

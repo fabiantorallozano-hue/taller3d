@@ -3,7 +3,7 @@ import {ALL,PARAMS,TAGS} from '../../src/features/models/services/registry.js';
 import {createModel,isModelId,lines,fileName,parameterValue,printerBed,recommendations,sourceFont} from '../../src/features/models/services/catalog';
 import {modelIds} from '../../src/features/models/types';
 describe('model catalog contracts',()=>{
- it('keeps the registered models and types aligned',()=>{expect(ALL).toEqual([...modelIds]);expect(new Set(ALL).size).toBe(6)});
+ it('keeps the registered models and types aligned',()=>{expect(ALL).toEqual([...modelIds]);expect(new Set(ALL).size).toBe(7)});
  it.each(ALL)('creates complete defaults for %s',id=>{const m=createModel(id);expect(m.id).toBe(id);expect(m.forma).toBe(id);expect(m.t.length).toBeGreaterThan(0);expect(m.cl).toMatch(/^#[0-9a-f]{6}$/i);expect(m.cb).toMatch(/^#[0-9a-f]{6}$/i);for(const p of PARAMS[id]??[])expect(typeof parameterValue(m,p.k)).toBe(typeof p.d)});
  it('rejects unknown and deleted model ids',()=>{expect(isModelId('vicky')).toBe(true);expect(isModelId('chibi')).toBe(false);expect(isModelId(null)).toBe(false)});
  it('normalizes incompatible persisted parameter types',()=>{const m=createModel('matricula',{base:'bad' as unknown as number,banda:false});expect(m.base).toBe(2.4);expect(m.banda).toBe(false)});

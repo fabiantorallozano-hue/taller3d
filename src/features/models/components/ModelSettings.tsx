@@ -1,5 +1,6 @@
+import {QrSettings} from './QrSettings';
 import {useState} from 'react';import type {ModelConfig} from '../types';import {FONTS,UI} from '../services/registry.js';import {parameterValue,sourceFont} from '../services/catalog';import {registerFont} from '../services/fonts';import {Fieldset} from '../../../shared/components/Fieldset';import {ModelParameters} from './ModelParameters';
-export function ModelSettings({model,onChange}:{model:ModelConfig;onChange:(p:Partial<ModelConfig>)=>void}){
+function TextModelSettings({model,onChange}:{model:ModelConfig;onChange:(p:Partial<ModelConfig>)=>void}){
  const u=UI[model.forma],mat=model.forma==='matricula',vicky=model.forma==='vicky',exact=mat||vicky;
  const [custom,setCustom]=useState<string[]>([]),[message,setMessage]=useState('Las fuentes que añadas duran hasta que cierres la página.');
  const fonts=Array.from(new Set([...(exact?['Original 3MF','Arial']:[]),...FONTS,...custom,model.font]));
@@ -13,3 +14,4 @@ export function ModelSettings({model,onChange}:{model:ModelConfig;onChange:(p:Pa
  <label style={{marginTop:12}}>Relieve (altura 3D): {model.rel} mm<input id="m-rel" type="range" min={exact?.4:0} max={8} step={exact?.1:.5} value={model.rel} onChange={e=>onChange({rel:+e.target.value})}/></label></Fieldset>
  <Fieldset title="Colores" id="f-colores"><div className="fields">{color('cl',u.cl,'#ffffff')}{color('cb',u.cb,'#1f2a44')}{u.cx&&(mat?parameterValue(model,'banda'):model.forma==='bola'?parameterValue(model,'lazo'):true)?color('cx',u.cx,'#f2c230'):null}{mat&&parameterValue(model,'banda')?color('ce','Estrellas europeas','#ffcc00'):null}</div></Fieldset></>
 }
+export function ModelSettings(props:{model:ModelConfig;onChange:(p:Partial<ModelConfig>)=>void}){return props.model.forma==='qrcode'?<QrSettings {...props}/>:<TextModelSettings {...props}/>}

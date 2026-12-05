@@ -1,3 +1,4 @@
+import {qrSettings,qrGeometry,qrExport} from './qr';
 import marcoUrl from '../assets/marco.png';
 import VICKY_MESH from '../assets/vicky.mesh.json';
 import MATRICULA_MESH from '../assets/matricula.mesh.json';
@@ -462,8 +463,18 @@ export function createGeometryEngine(bed){
     return {w:W,h:H,S:S,alto:B+R,largo:str!==String(t).trim(),parts:[{n:'Base',c:o.cb,z0:0,z1:B,canvas:crop(base.c),S:S},{n:'Letras',c:o.cl,z0:B,z1:B+R,canvas:crop(letters.c),S:S}]};
   }
 
+  // The QR uses an independent, exact grid mesh; masks are only for CSS fallback.
+  function pQr(o){
+    var q=qrSettings(o),size=q.size;
+    return {w:size,h:size,S:12,alto:q.base+q.rel,parts:[
+      {n:'Base',c:o.cb,z0:0,z1:q.base,draw:function(g){rr(g,0,0,size,size,q.radius);g.fill()}},
+      {n:'Codigo QR',c:o.cl,z0:q.base,z1:q.base+q.rel,draw:function(g){
+        for(var r=0;r<q.modules.size;r++)for(var c=0;c<q.modules.size;c++)if(q.modules.get(r,c))g.fillRect(q.margin+c*q.pitch,q.margin+r*q.pitch,q.pitch,q.pitch);
+      }}
+    ]};
+  }
   function piezasK(o){
-    var L=lineas(o).map(function(t){return o.tipo==='bolalazo'?pMarco(o,t):o.tipo==='matricula'?pMatricula(o,t):o.tipo==='vicky'?pVicky(o,t):pBola(o,t)});
+    var L=o.tipo==='qrcode'?[pQr(o)]:lineas(o).map(function(t){return o.tipo==='bolalazo'?pMarco(o,t):o.tipo==='matricula'?pMatricula(o,t):o.tipo==='vicky'?pVicky(o,t):pBola(o,t)});
     L.forEach(function(p){p.x0=-p.w/2;p.x1=p.w/2;p.y0=-p.h/2;p.y1=p.h/2});return L;
   }
   function maskCanvas(p,pt){if(pt.canvas)return pt.canvas;var q=cv(p.w,p.h,p.S);pt.draw(q.g);return q.c}
@@ -637,8 +648,8 @@ export function createGeometryEngine(bed){
     host.appendChild(st);host._v=host._v||{rx:52,rz:-32};host._fit=lay;ajustarCapas(host);return lay;
   }
 
-  function preview(o){return new Promise((resolve,reject)=>{(o.tipo?generarK:generar3MF)(o,resolve).catch(reject)})}
-  function export3mf(o){return (o.tipo?generarK:generar3MF)(o)}
+  async function preview(o){if(o.forma==='qrcode')return qrGeometry(o,bed);return new Promise((resolve,reject)=>{(o.tipo?generarK:generar3MF)(o,resolve).catch(reject)})}
+  async function export3mf(o){if(o.forma==='qrcode')return qrExport(o,bed);return (o.tipo?generarK:generar3MF)(o)}
   async function fallback(host,o,full){await document.fonts?.load('40px "'+(o.tipo==='vicky'?vickyFuente(o):o.tipo==='matricula'?matriculaFuente(o):o.font)+'"').catch(()=>{});if(o.tipo==='bolalazo')await marcoImg.decode().catch(()=>{});return escena(host,o,full)}
   return {preview,export3mf,fallback,adjustFallback:ajustarCapas,lineas,pieces:o=>o.tipo?piezasK(o):piezas(o)};
 }

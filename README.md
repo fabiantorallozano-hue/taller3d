@@ -99,3 +99,8 @@ Las copias de seguridad de migración quedan en .vscode, fuera del repositorio. 
 - Vite: https://vite.dev/guide/ (requisitos Node y build).
 - npm: https://docs.npmjs.com/cli/commands/npm-ci/ (instalación reproducible).
 - Three.js: https://github.com/mrdoob/three.js/wiki/Migration-Guide (r151 a r152 cambia outputEncoding por outputColorSpace y la gestión de color; se mantiene r128 deliberadamente).
+
+
+### Código QR personalizable
+
+Nuevo modelo en Utilidades: placa de 62 x 62 x 2,4 mm por defecto, enlace o texto UTF-8, corrección de errores, medidas y dos colores. Generación local, sin peticiones a un servicio QR. Consulta la sección 9 de ARCHITECTURE.MD.

@@ -5,3 +5,10 @@ test('works without WebGL and still exports a custom model',async({page})=>{
  const result=await downloadModel(page);expect(result.name).toBe('vicky-ana-n.3mf');
  await page.getByRole('button',{name:'Superior'}).click();await expect(page.locator('#d-view .stage')).toBeAttached();
 });
+
+test('QR works without WebGL',async({page})=>{
+ await openEditor(page,'qrcode',false);
+ await page.getByLabel('Enlace o texto').fill('https://example.com');
+ await waitPreview(page);
+ const result=await downloadModel(page);expect(result.model.parts).toEqual(['Base','Codigo QR']);
+});

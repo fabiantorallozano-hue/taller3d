@@ -13,6 +13,7 @@ export const FONTS:string[] = [
   "Rubik"
 ];
 export const NOMBRES:Record<ModelId,string> = {
+  "qrcode": "Código QR personalizable",
   "vicky": "Llavero con nombre en relieve",
   "bolalazo": "Bola de Navidad con lazo y arbolito",
   "disco": "Adorno de Navidad",
@@ -21,6 +22,7 @@ export const NOMBRES:Record<ModelId,string> = {
   "matricula": "Matrícula española personalizable"
 };
 export const DESC:Record<ModelId,string> = {
+  "qrcode": "Placa con código QR en relieve para enlaces y textos. Ajusta las medidas y los colores para imprimirla en 3D.",
   "vicky": "Nombre en relieve sobre una base que sigue su silueta, con anilla lateral. Personaliza el texto, la letra, el tamaño y los dos colores.",
   "bolalazo": "Bola con marco calado: lazo, copo de nieve y arbolito, y una banda central con tu nombre en relieve.",
   "bola": "Bola redonda calada con tu nombre en relieve, decoraciones recortadas (copos, estrellas o árboles) y un lazo opcional.",
@@ -29,6 +31,7 @@ export const DESC:Record<ModelId,string> = {
   "matricula": "Llavero con formato de matrícula española, banda azul, estrellas, letra del país y anilla integrada. Personaliza la numeración, colores, tamaño y grosor."
 };
 export const TAGS:Record<ModelId,string[]> = {
+  "qrcode": ["Utilidades","QR","Multicolor","Relieve"],
   "vicky": [
     "Llaveros",
     "Nombre",
@@ -66,15 +69,18 @@ export const ALL:ModelId[] = [
   "bola",
   "bolalazo",
   "matricula",
-  "vicky"
+  "vicky",
+  "qrcode"
 ];
 export const KT:ModelId[] = [
   "bola",
   "bolalazo",
   "matricula",
-  "vicky"
+  "vicky",
+  "qrcode"
 ];
 export const DEF:Record<ModelId,Partial<ModelConfig>> = {
+  "qrcode": {"t":"https://makerworld.com/en","font":"Arial","rel":0.8,"cl":"#000000","cb":"#ffffff","base":1.6,"qrSize":62,"qrCorrection":"M"},
   "vicky": {
     "t": "Vicky",
     "font": "Original 3MF",
@@ -164,6 +170,7 @@ export const IMPS:Printer[] = [
   ]
 ];
 export const PARAMS:Partial<Record<ModelId,Parameter[]>> = {
+  "qrcode": [{"k":"qrSize","t":"Tamaño de la placa","min":40,"max":150,"st":1,"d":62,"u":"mm"},{"k":"base","t":"Grosor de la base","min":1,"max":6,"st":0.2,"d":1.6,"u":"mm"}],
   "vicky": [
     {
       "k": "esc",
@@ -316,6 +323,7 @@ export const PARAMS:Partial<Record<ModelId,Parameter[]>> = {
   ]
 };
 export const UI:Record<ModelId,ModelUI> = {
+  "qrcode": {"cl":"Código QR","cb":"Base"},
   "vicky": {
     "nom": 1,
     "font": 1,
