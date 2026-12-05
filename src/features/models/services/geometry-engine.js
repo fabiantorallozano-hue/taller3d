@@ -418,7 +418,7 @@ export function createGeometryEngine(bed){
     mcx.font='100px "'+font+'", sans-serif';mcx.textAlign='left';mcx.textBaseline='alphabetic';
     var m=mcx.measureText(str),L=m.actualBoundingBoxLeft||0,U=m.actualBoundingBoxRight||m.width,A=m.actualBoundingBoxAscent||75,D=m.actualBoundingBoxDescent||0;
     var f=Math.min(19.0793*e/Math.max(1,A+D),150*e/Math.max(1,L+U)),tw=(L+U)*f,th=(A+D)*f,fs=100*f,ring=hole+2.25*e,pad=1;
-    var W=Math.ceil((tw+2*border+2*ring+2*pad)*S)/S,H=Math.ceil((Math.max(th+2*border,2*ring)+2*pad)*S)/S;
+    var W=Math.ceil((tw+2*border+2*ring+2*pad)*S)/S,H=Math.ceil((th+2*Math.max(border,ring)+2*pad)*S)/S;
     var left=pad+border+(right?0:2*ring),cy=H/2,baseline=cy+(A-D)*f/2;
     var base=cv(W,H,S),letters=cv(W,H,S);
     function text(g,stroke){
@@ -426,16 +426,25 @@ export function createGeometryEngine(bed){
       if(stroke){g.lineWidth=2*border;g.strokeText(str,left+L*f,baseline)}g.fillText(str,left+L*f,baseline);
     }
     text(letters.g,false);text(base.g,true);
-    // Attach the ring to the closest actual glyph pixel on the chosen side.
-    var mask=vickyMask(letters.c),ww=letters.c.width,hh=letters.c.height,best=null,score=Infinity,rx=right?W-pad-ring:pad+ring;
+    // Place the eyelet against the actual end glyph, not at a fixed distance
+    // from the nominal text box. Its outer disk overlaps the letter silhouette
+    // directly; the hole stays outside the raised lettering.
+    var mask=vickyMask(letters.c),ww=letters.c.width,hh=letters.c.height;
+    var edge=right?-1:ww;
     for(var y=0;y<hh;y++)for(var x=0;x<ww;x++)if(mask[y*ww+x]){
-      var px=(x+.5)/S,py=(y+.5)/S,dist=(px-rx)*(px-rx)+(py-cy)*(py-cy);
-      if(dist<score){score=dist;best=[px,py]}
+      edge=right?Math.max(edge,x):Math.min(edge,x);
     }
-    var g=base.g;g.fillStyle='#000';g.strokeStyle='#000';g.lineCap='round';g.lineWidth=2*Math.min(border,ring);
-    if(best){g.beginPath();g.moveTo(rx,cy);g.lineTo(best[0],best[1]);g.stroke()}
-    g.beginPath();g.arc(rx,cy,ring,0,Math.PI*2);g.fill();
-    vickyJoin(base.c,S,Math.max(2,2*border));vickySolid(base.c);hueco(g,rx,cy,hole);
+    if(edge<0||edge>=ww)throw new Error('vacio');
+    var edgeX=(edge+.5)/S,anchorY=cy,score=Infinity,band=Math.max(1,Math.floor(.6*e*S));
+    // Among pixels close to the side edge, prefer one near the vertical center.
+    for(var y=0;y<hh;y++)for(var x=Math.max(0,edge-band);x<=Math.min(ww-1,edge+band);x++)if(mask[y*ww+x]){
+      var py=(y+.5)/S,d=Math.abs(py-cy);
+      if(d<score){score=d;anchorY=py}
+    }
+    var rx=edgeX+(right?1:-1)*(hole+.75*e+.5/S),ry=anchorY;
+    var g=base.g;g.fillStyle='#000';
+    g.beginPath();g.arc(rx,ry,ring,0,Math.PI*2);g.fill();
+    vickyJoin(base.c,S,Math.max(2,2*border));vickySolid(base.c);hueco(g,rx,ry,hole);
     var bm=vickyMask(base.c),lm=vickyMask(letters.c);
     // Crop the masks together so print-bed dimensions match the actual model.
     var x0=ww,y0=hh,x1=0,y1=0;
