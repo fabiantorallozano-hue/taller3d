@@ -1,0 +1,5 @@
+{
+ "extends":"./tsconfig.json",
+ "compilerOptions":{"types":["vite/client","node"],"allowJs":true,"checkJs":false},
+ "include":["src","tests/unit","tests/integration","tests/e2e","tests/helpers","vitest.config.ts","playwright.config.ts","vite.config.ts"]
+}

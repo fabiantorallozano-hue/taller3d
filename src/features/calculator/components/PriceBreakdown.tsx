@@ -1,0 +1,6 @@
+import type {PriceResult} from '../types';import {eur} from '../../../shared/services/format';import {priceSummary} from '../services/pricing';import {Button} from '../../../shared/components/Button';import {CopyButton} from '../../../shared/components/CopyButton';
+export function PriceBreakdown({result:r,onInvoice}:{result:PriceResult;onInvoice:()=>void}){
+ const rows:[string,number,boolean?][]=[['Filamento',r.material],['Electricidad',r.luz],['Desgaste de la máquina',r.maquina],['Tu trabajo',r.trabajo],['Extras',r.extras],['Piezas fallidas',r.fallos],['Coste total',r.coste,true],['Beneficio',r.beneficio]];
+ if(r.iva>0)rows.push(['IVA',r.iva]);if(r.uds>1)rows.push(['Total de '+r.uds+' unidades',r.total,true]);
+ return <aside className="panel result" aria-live="polite"><div className="price"><small>Precio de venta por unidad</small><strong id="precio">{eur(r.unidad)}</strong></div><ul className="rows" id="desglose">{rows.map(([name,value,total])=><li key={name} className={total?'tot':undefined}><span>{name}</span><span>{eur(value)}</span></li>)}</ul><div className="acts"><Button variant="primary" id="afactura" onClick={onInvoice}>Ver factura</Button><CopyButton id="copiar" label="Copiar resumen" text={priceSummary(r)}/></div></aside>
+}

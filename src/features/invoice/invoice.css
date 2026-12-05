@@ -1,0 +1,22 @@
+.line{display:grid;grid-template-columns:1fr 56px 78px 32px;gap:6px;margin-bottom:6px}
+.line .btn{padding:0}
+.doc{background:#fff;color:#14232b;border-radius:6px;padding:32px;border:1px solid var(--line);font-size:.92rem;min-height:420px}
+.doc h2{font-size:1.9rem;font-weight:800;border-bottom:4px solid #f2c230;padding-bottom:8px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap}
+.doc h2 small{font-family:Figtree,sans-serif;font-size:.95rem;font-weight:600}
+.parties{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.parties b{display:block;font-size:.8rem;color:#566870}
+.doc table{width:100%;border-collapse:collapse;margin-bottom:14px}
+.doc th{text-align:left;font-size:.8rem;color:#566870;border-bottom:2px solid #14232b;padding:6px 4px}
+.doc td{padding:7px 4px;border-bottom:1px solid #dde5e8;vertical-align:top}
+.doc .r{text-align:right;font-variant-numeric:tabular-nums}
+.sum{margin-left:auto;width:min(260px,100%)}
+.sum div{display:flex;justify-content:space-between;padding:3px 0}
+.sum .big{font-weight:800;font-size:1.15rem;border-top:2px solid #14232b;margin-top:4px;padding-top:6px}
+@media print{
+ :root{padding:0}
+ body{background:#fff}
+ .band,.noprint,.site-footer,main>section:not(#factura),#factura .form{display:none!important}
+ #factura .grid.inv{display:block}
+ #factura .doc{border:0;padding:0}
+ main{padding:0;max-width:none}
+}

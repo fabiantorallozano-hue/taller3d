@@ -1,0 +1,16 @@
+import {useEffect,useRef,useState} from 'react';import type {InvoiceDetails,InvoiceLine} from './types';import {initialDetails,nextNumber,invoiceText,today} from './services/invoice';import {InvoiceDocument} from './components/InvoiceDocument';import {InvoiceLines} from './components/InvoiceLines';import {load,save} from '../../shared/services/storage';import {Fieldset} from '../../shared/components/Fieldset';import {Button} from '../../shared/components/Button';import {CopyButton} from '../../shared/components/CopyButton';import type {PriceResult,Piece} from '../calculator/types';
+function initial(){const raw=load<Partial<InvoiceDetails>>('t3d-factura',{});return Object.fromEntries(Object.entries(initialDetails).map(([k,v])=>[k,String(raw?.[k as keyof InvoiceDetails]??v)])) as unknown as InvoiceDetails}
+export function InvoiceFeature({hidden,piece,result}:{hidden:boolean;piece:Piece;result:PriceResult}){
+ const [details,setDetails]=useState(initial),[date,setDate]=useState(today),[lines,setLines]=useState<InvoiceLine[]>([{id:0,d:'',q:1,p:0,auto:true}]);const id=useRef(1);
+ useEffect(()=>{save('t3d-factura',details)},[details]);
+ const actual=lines.map(l=>l.auto?{...l,d:piece.pieza.trim()||'Impresión 3D',q:result.uds,p:result.sinIva}:l);
+ const set=(key:keyof InvoiceDetails,value:string)=>setDetails(d=>({...d,[key]:value}));
+ const newLine=()=>({id:id.current++,d:'',q:1,p:0});
+ return <section id="factura" role="tabpanel" aria-labelledby="t-factura" hidden={hidden}><div className="grid inv"><div className="panel form">
+ <Fieldset title="Tus datos"><label>Nombre comercial (opcional)<input type="text" id="e-nom" value={details['e-nom']} onChange={e=>set('e-nom',e.target.value)}/></label></Fieldset>
+ <Fieldset title="Cliente"><label>Nombre del cliente (opcional)<input type="text" id="c-nom" value={details['c-nom']} placeholder="Déjalo vacío si no hace falta" onChange={e=>set('c-nom',e.target.value)}/></label></Fieldset>
+ <Fieldset title="Factura"><div className="fields"><label>Número<input type="text" id="f-num" value={details['f-num']} onChange={e=>set('f-num',e.target.value)}/></label><label>Fecha<input type="date" id="f-fecha" value={date} onChange={e=>setDate(e.target.value)}/></label><label>IVA (%)<input type="number" id="f-iva" min="0" step="1" value={details['f-iva']} onChange={e=>set('f-iva',e.target.value)}/></label></div></Fieldset>
+ <InvoiceLines lines={actual} onEdit={(key,patch)=>setLines(actual.map(l=>l.id===key?{...l,...patch,auto:false}:l))} onRemove={key=>setLines(old=>{const next=old.filter(l=>l.id!==key);return next.length?next:[newLine()]})} onAdd={()=>setLines(old=>[...old,newLine()])}/>
+ <div className="acts"><Button variant="primary" id="imprimir" onClick={()=>window.print()}>Imprimir o guardar PDF</Button><CopyButton id="copiarf" label="Copiar texto" text={invoiceText(details,date,actual)}/><Button id="nueva" onClick={()=>{setDetails(d=>({...d,'f-num':nextNumber(d['f-num']),'c-nom':''}));setDate(today());setLines([{...newLine(),auto:true}])}}>Nueva factura</Button></div>
+ </div><InvoiceDocument details={details} date={date} lines={actual}/></div></section>;
+}

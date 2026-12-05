@@ -1,0 +1,1 @@
+export function Footer(){return <footer className="site-footer">Taller 3D · Modelos, precios y facturas</footer>}

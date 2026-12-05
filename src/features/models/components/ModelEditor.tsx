@@ -1,0 +1,6 @@
+import {useEffect} from 'react';import type {ModelConfig} from '../types';import type {ModelRuntime} from '../services/model-runtime';import {NOMBRES} from '../services/registry.js';import {lines} from '../services/catalog';import {Viewer3D} from './Viewer3D';import {ModelSettings} from './ModelSettings';import {DownloadControls} from './DownloadControls';import {PrinterSelect} from './PrinterSelect';import {Recommendations} from './Recommendations';
+export function ModelEditor({model,runtime,printer,onPrinter,onChange,onReset}:{model:ModelConfig;runtime:ModelRuntime;printer:number;onPrinter:(i:number)=>void;onChange:(p:Partial<ModelConfig>)=>void;onReset:()=>void}){
+ const ls=lines(model),title=NOMBRES[model.forma]+(ls.length>1?' · '+ls.length+' piezas':': '+ls[0]);
+ useEffect(()=>{document.title=NOMBRES[model.forma]+' · Taller 3D';return()=>{document.title='Taller 3D'}},[model.forma]);
+ return <dialog id="d-dlg" open aria-labelledby="d-title"><div className="dgrid"><div><h2 id="d-title">{title}</h2><Viewer3D key={printer} model={model} runtime={runtime}/><PrinterSelect value={printer} onChange={onPrinter}/><Recommendations id={model.forma} runtime={runtime}/></div><div className="dside"><ModelSettings model={model} onChange={onChange}/><DownloadControls model={model} runtime={runtime} onReset={onReset}/></div></div></dialog>;
+}

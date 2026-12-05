@@ -1,0 +1,3 @@
+import {Nav} from './Nav';import type {Tab} from '../types';
+export function Header({active,onChange}:{active:Tab;onChange:(tab:Tab)=>void}){return <header className="band"><div><h1>Taller 3D</h1><p>Modelos, precios y facturas de tus impresiones, en un solo sitio.</p><Nav active={active} onChange={onChange}/></div></header>}
+export function EditorHeader({title}:{title:string}){return <header className="edtop"><a href={location.pathname}>Taller 3D</a><span>{title}</span></header>}

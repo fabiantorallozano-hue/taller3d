@@ -1,0 +1,4 @@
+import type {ModelId} from '../types';import type {ModelRuntime} from '../services/model-runtime';import {NOMBRES,DESC,TAGS} from '../services/registry.js';import {ModelThumbnail} from './ModelThumbnail';
+export function ModelCard({id,runtime,common}:{id:ModelId;runtime:ModelRuntime;common?:string[]}){
+ return <button type="button" className="model" onClick={()=>{location.href=location.pathname+'?m='+encodeURIComponent(id)}}><ModelThumbnail id={id} runtime={runtime}/><span className="mname">{NOMBRES[id]}</span>{common===undefined?<><span className="mdesc">{DESC[id]}</span><span className="mtags">{TAGS[id].map(t=><span className="tag" key={t}>{t}</span>)}</span><span className="mgo">Ver y editar</span></>:<span className="mgo">{common.length?'Comparte: '+common.join(', '):'Sin etiquetas en común'}</span>}</button>;
+}

@@ -1,0 +1,2 @@
+import {IMPS} from '../services/registry.js';
+export function PrinterSelect({value,onChange}:{value:number;onChange:(i:number)=>void}){return <label style={{marginTop:12}}>Impresora<select id="d-imp" value={value} onChange={e=>onChange(+e.target.value)}>{IMPS.map((p,i)=><option key={i} value={i}>{p[0]} ({p.slice(1).join(' × ')})</option>)}</select></label>}
