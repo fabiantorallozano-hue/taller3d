@@ -39,7 +39,7 @@ function readStoredZip(bytes){
  return files;
 }
 async function exportModel(prefix){await click('d-3mf');const name=await wait(async()=>{const entries=await readdir(downloads);return entries.find(n=>n.startsWith(prefix)&&n.endsWith('.3mf'))},'download '+prefix,30000);
- const b=await readFile(join(downloads,name)),z=readStoredZip(b);assert.ok(z.has('3D/3dmodel.model')&&z.has('[Content_Types].xml')&&z.has('_rels/.rels'));const xml=z.get('3D/3dmodel.model').toString('utf8');assert.ok(xml.includes('<mesh>')&&xml.includes('<basematerials'));assert.ok(!/NaN|Infinity|undefined/.test(xml));console.log('Download:',name,b.length,'bytes');return xml;
+ const b=await readFile(join(downloads,name)),z=readStoredZip(b);assert.ok(z.has('3D/3dmodel.model')&&z.has('[Content_Types].xml')&&z.has('_rels/.rels'));assert.ok(z.has('Metadata/model_settings.config')&&z.has('Metadata/project_settings.config'));const xml=z.get('3D/3dmodel.model').toString('utf8');assert.ok(xml.includes('<mesh>')&&xml.includes('<basematerials'));assert.ok(!/NaN|Infinity|undefined/.test(xml));console.log('Download:',name,b.length,'bytes');return xml;
 }
 try{
  const port=await wait(async()=>{try{return Number((await readFile(join(root,'profile','DevToolsActivePort'),'utf8')).split('\n')[0])}catch{return false}},'Chrome port');
@@ -75,7 +75,7 @@ try{
   await check(noWebGL?"!!document.querySelector('#d-view .stage')":"!!document.querySelector('#d-view canvas')",'viewer '+id);
   await check("document.querySelector('#d-info').textContent.includes('mm')",'dimensions '+id);
   console.log(id,await evaluate("document.querySelector('#v-measure').textContent"));
-  if(!noWebGL&&['disco','copo','bola','bolalazo'].includes(id))await exportModel(id==='disco'?'adorno-':id+'-');
+  if(!noWebGL&&['disco','copo','bola','bolalazo'].includes(id))await exportModel(({disco:'adorno-navideno-',copo:'copo-nieve-',bola:'bola-calada-',bolalazo:'bola-lazo-'})[id]);
   if(id==='matricula'){
    await check("document.querySelector('#v-measure').textContent.includes('88')",'exact plate width');
    await input('m-pais','P');await wait(()=>evaluate("!document.querySelector('#v-loading')"),'country preview');
@@ -86,9 +86,9 @@ try{
    await check("document.querySelector('#v-measure').textContent.includes('44,1')",'exact keyring width');
    await check("document.querySelector('#d-original').getAttribute('href').endsWith('llavero-vicky.3mf')",'reference link');
    assert.ok((await fetch(base+'llavero-vicky.3mf')).ok);
-   await input('m-font','Arial');await input('m-text','María Ñ');
+   await evaluate("document.querySelector('.font-option[title=Arial]').click()");await input('m-text','María Ñ');
    await wait(()=>evaluate("!document.querySelector('#v-loading')&&document.querySelector('#d-title').textContent.includes('María Ñ')"),'custom name');
-   await exportModel('vicky-maria-n');
+   await exportModel('llavero-relieve-maria-n');
    await evaluate(`(()=>{const el=document.querySelector('#d-view');for(let i=0;i<20;i++)el.dispatchEvent(new WheelEvent('wheel',{deltaY:-180,bubbles:true,cancelable:true}));return true})()`);
    await check("document.querySelector('#d-view')._v.z==="+(noWebGL?2.5:7),'max zoom');
    await click('d-pan');

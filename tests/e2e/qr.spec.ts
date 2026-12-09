@@ -2,7 +2,7 @@ import {test,expect,openEditor,downloadModel,waitPreview} from './fixtures';
 test('QR settings, two-color 3MF and persistence',async({page})=>{
  await openEditor(page,'qrcode');await expect(page.locator('#v-measure')).toHaveText('62 × 62 × 2,4 mm');
  await expect(page.getByLabel('Enlace o texto')).toHaveValue('https://makerworld.com/en');
- await expect(page.locator('#m-font')).toHaveCount(0);
+ await expect(page.locator('#font-gallery')).toHaveCount(0);
  await page.getByLabel('Enlace o texto').fill('https://example.com/qr');
  await page.getByLabel('Corrección de errores').selectOption('H');
  await page.getByLabel(/Tamaño de la placa/).fill('80');

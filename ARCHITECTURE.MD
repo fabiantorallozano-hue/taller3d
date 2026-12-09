@@ -147,12 +147,13 @@ registry.ts + catálogo persistido -> createModel / loadModels
 
 DownloadControls -> geometry.export3mf(config)
   -> meshXML / zipMulti -> Uint8Array
+  -> compatible3mf -> metadatos de filamentos y perfil A2L
   -> download3mf -> descarga local del navegador
 ```
 
 registry.ts centraliza IDs, nombres, descripciones, etiquetas, parámetros, valores por defecto, controles UI e impresoras. El catálogo genera miniaturas por defecto y el runtime mantiene una caché por modelo/impresora. La geometría está aislada por dimensiones de cama. Viewer3D utiliza refs y eventos; Three.js administra escena, cámara, materiales y recursos WebGL. Un debounce de 150 ms y una bandera de cancelación descartan resultados obsoletos. El desmontaje elimina observadores, eventos, frames y recursos gráficos. El modo sin WebGL dibuja capas CSS. Mantener el modo Mover separado de la rotación, también a zoom máximo y con gestos táctiles.
 
-Las coordenadas 3MF se expresan en mm, z es la altura; el visor transforma a (x,z,-y). El 3MF contiene un ZIP con [Content_Types].xml, _rels/.rels y 3D/3dmodel.model. Se mantienen materiales/colores, índices, objetos y componentes. Los perfiles de laminado no forman parte de la exportación personalizada. Las mallas de referencia JSON conservan la forma original de matrícula y Vicky; public/llavero-vicky.3mf conserva el archivo original. La referencia de matrícula no está en el repositorio: no recrear ni recuperar ese archivo automáticamente. Las fuentes Original 3MF usan Rubik o Pacifico cuando se edita el texto.
+Las coordenadas 3MF se expresan en mm, z es la altura; el visor transforma a (x,z,-y). El 3MF contiene un ZIP con [Content_Types].xml, _rels/.rels y 3D/3dmodel.model. Se mantienen materiales/colores, índices, objetos y componentes. La descarga personalizada añade Metadata/model_settings.config y Metadata/project_settings.config mediante compatible3mf (services/creality-3mf.ts). Conserva materiales y mallas, asigna un filamento por color, utiliza el perfil Bambu Lab A2L de 0,4 mm con PLA Basic y capa de 0,20 mm, y centra la geometría en su cama. Se mantiene una sola descarga para Bambu Studio y Creality Print. Revisar la impresora y los parámetros en el laminador antes de imprimir. Las mallas de referencia JSON conservan la forma original de matrícula y Vicky; public/llavero-vicky.3mf conserva el archivo original. La referencia de matrícula no está en el repositorio: no recrear ni recuperar ese archivo automáticamente. Las fuentes Original 3MF usan Rubik o Pacifico cuando se edita el texto. FontPicker muestra la vista previa de todas las tipografías antes de seleccionarlas; DOWNLOAD_TITLES centraliza las etiquetas abreviadas de los archivos y fileName añade el primer nombre y la cantidad restante.
 
 ## 4. Persistencia y compatibilidad
 

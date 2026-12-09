@@ -1,4 +1,4 @@
-import {ALL,KT,DEF,TAGS,PARAMS,IMPS} from './registry.js';import type {ModelConfig,ModelId,ParamKey,Bed} from '../types';import {load,save} from '../../../shared/services/storage';
+import {ALL,KT,DEF,TAGS,PARAMS,IMPS,DOWNLOAD_TITLES} from './registry.js';import type {ModelConfig,ModelId,ParamKey,Bed} from '../types';import {load,save} from '../../../shared/services/storage';
 export function isModelId(value:unknown):value is ModelId{return typeof value==='string'&&ALL.includes(value as ModelId)}
 export function createModel(id:ModelId,patch:Partial<ModelConfig>={}):ModelConfig{
  const m={gr:0,rel:2,t:'Nombre',font:'Pacifico',cl:'#ffffff',cb:'#0e7c86',...DEF[id],...patch,id,forma:id,tipo:KT.includes(id)?id:undefined};
@@ -22,5 +22,13 @@ export function loadPrinter(){try{const n=Number(localStorage.getItem('t3d-impre
 export function savePrinter(i:number){try{localStorage.setItem('t3d-impresora',String(i))}catch{}}
 export function printerBed(i:number):Bed{const p=IMPS[i]??IMPS[0];return [p[1],p[2],p[3]]}
 export function sourceFont(o:ModelConfig){return o.font==='Original 3MF'?(o.forma==='vicky'?'Pacifico':'Rubik'):o.font}
-export function fileName(o:ModelConfig){if(o.forma==='qrcode')return 'codigo-qr.3mf';const ls=lines(o),slug=ls[0].normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase()||'adorno';return (o.tipo?o.forma:o.forma==='copo'?'copo':'adorno')+'-'+slug+(ls.length>1?'-x'+ls.length:'')+'.3mf'}
+function fileSlug(value:string){return value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase()}
+export function fileName(o:ModelConfig){
+ const title=fileSlug(DOWNLOAD_TITLES[o.forma]);
+ // QR content can be a private URL or text, not a list of names.
+ if(o.forma==='qrcode')return title+'.3mf';
+ const names=lines(o),first=fileSlug(names[0]).slice(0,120).replace(/-$/,'')||'nombre';
+ const suffix=names.length>1?'-y-'+(names.length-1)+'-mas':'';
+ return title+'-'+first+suffix+'.3mf';
+}
 export function parameterValue(o:ModelConfig,k:ParamKey){return o[k]??PARAMS[o.forma]?.find(p=>p.k===k)?.d}

@@ -21,6 +21,16 @@ export const NOMBRES:Record<ModelId,string> = {
   "bola": "Bola de Navidad calada con nombre",
   "matricula": "Matrícula española personalizable"
 };
+// Stable, unique download titles (at most two words); catalogue labels remain unchanged.
+export const DOWNLOAD_TITLES:Record<ModelId,string> = {
+  qrcode: "Código QR",
+  vicky: "Llavero relieve",
+  bolalazo: "Bola lazo",
+  disco: "Adorno navideño",
+  copo: "Copo nieve",
+  bola: "Bola calada",
+  matricula: "Matrícula española"
+};
 export const DESC:Record<ModelId,string> = {
   "qrcode": "Placa con código QR en relieve para enlaces y textos. Ajusta las medidas y los colores para imprimirla en 3D.",
   "vicky": "Nombre en relieve sobre una base que sigue su silueta, con anilla lateral. Personaliza el texto, la letra, el tamaño y los dos colores.",

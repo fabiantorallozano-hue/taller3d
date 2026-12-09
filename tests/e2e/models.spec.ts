@@ -1,7 +1,7 @@
 import {test,expect,openEditor,downloadModel,waitPreview} from './fixtures';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-const cases=[['disco','adorno-vicky.3mf','75'],['copo','copo-vicky.3mf','69,5'],['bola','bola-vicky.3mf','75'],['bolalazo','bolalazo-vicky.3mf','65'],['matricula','matricula-1234-bcd.3mf','88'],['vicky','vicky-vicky.3mf','44,1']] as const;
+const cases=[['disco','adorno-navideno-vicky.3mf','75'],['copo','copo-nieve-vicky.3mf','69,5'],['bola','bola-calada-vicky.3mf','75'],['bolalazo','bola-lazo-vicky.3mf','65'],['matricula','matricula-espanola-1234-bcd.3mf','88'],['vicky','llavero-relieve-vicky.3mf','44,1']] as const;
 for(const [id,filename,width] of cases){
  test('renders and exports the original '+id,async({page})=>{
   await openEditor(page,id);
@@ -18,9 +18,9 @@ test('customizes plate country, exports and restores original',async({page})=>{
  await page.reload();await expect(page.locator('#m-pais')).toHaveValue('P');await page.getByRole('button',{name:'Restaurar diseño original'}).click();await expect(page.locator('#m-pais')).toHaveValue('E');
 });
 test('custom name with accents, persistence and movement at maximum zoom',async({page})=>{
- await openEditor(page,'vicky');await page.locator('#m-font').selectOption('Arial');await page.locator('#m-text').fill('María Ñ');
+ await openEditor(page,'vicky');await page.getByRole('button',{name:'Arial',exact:true}).click();await page.locator('#m-text').fill('María Ñ');
  await page.getByRole('checkbox',{name:'Anilla a la derecha'}).check();await waitPreview(page);
- const result=await downloadModel(page);expect(result.name).toBe('vicky-maria-n.3mf');
+ const result=await downloadModel(page);expect(result.name).toBe('llavero-relieve-maria-n.3mf');
  const view=page.locator('#d-view');await view.scrollIntoViewIfNeeded();const box=(await view.boundingBox())!;
  const camera=()=>view.evaluate(el=>({...((el as unknown as {_v:Record<string,number>})._v)}));
  await page.mouse.move(box.x+box.width*.5,box.y+box.height*.45);

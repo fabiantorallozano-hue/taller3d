@@ -1,0 +1,11 @@
+.font-picker{display:grid;gap:10px;min-width:0}
+.font-gallery-panel{display:grid;gap:10px;min-width:0}
+.font-search-label{font-size:.83rem;color:var(--muted)}
+.font-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:9px;max-height:360px;overflow:auto;overscroll-behavior:contain;padding:2px}
+.font-option{display:grid;gap:8px;align-content:space-between;min-width:0;min-height:110px;text-align:left;border:1px solid var(--line);border-radius:10px;padding:11px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.font-option:hover,.font-option:focus-visible{border-color:var(--accent);outline-offset:2px}
+.font-option[aria-pressed=true]{border:2px solid var(--accent);padding:10px;background:color-mix(in srgb,var(--accent) 9%,var(--surface))}
+.font-option-name{font-size:.78rem;color:var(--muted);font-weight:650}
+.font-option-example{font-size:23px;line-height:1.35;overflow-wrap:anywhere;word-break:break-word}
+.font-option-selected{font-size:.72rem;color:var(--accent);font-weight:700}
+@media (max-width:760px){.font-gallery{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));max-height:310px}}

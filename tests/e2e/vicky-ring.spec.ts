@@ -8,7 +8,7 @@ for(const [name,font,right] of [
 ] as const){
  test('eyelet joins the name directly: '+name,async({page})=>{
   await openEditor(page,'vicky');
-  await page.locator('#m-font').selectOption(font);
+  await page.getByRole('button',{name:font,exact:true}).click();
   await page.locator('#m-text').fill(name);
   if(right)await page.getByRole('checkbox',{name:'Anilla a la derecha'}).check();
   await waitPreview(page);
