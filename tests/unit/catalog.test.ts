@@ -3,7 +3,7 @@ import {ALL,PARAMS,TAGS,DOWNLOAD_TITLES} from '../../src/features/models/service
 import {createModel,isModelId,lines,fileName,parameterValue,printerBed,recommendations,sourceFont} from '../../src/features/models/services/catalog';
 import {modelIds} from '../../src/features/models/types';
 describe('model catalog contracts',()=>{
- it('keeps the registered models and types aligned',()=>{expect(ALL).toEqual([...modelIds]);expect(new Set(ALL).size).toBe(7)});
+ it('keeps the registered models and types aligned',()=>{expect(ALL).toEqual([...modelIds]);expect(new Set(ALL).size).toBe(8)});
  it.each(ALL)('creates complete defaults for %s',id=>{const m=createModel(id);expect(m.id).toBe(id);expect(m.forma).toBe(id);expect(m.t.length).toBeGreaterThan(0);expect(m.cl).toMatch(/^#[0-9a-f]{6}$/i);expect(m.cb).toMatch(/^#[0-9a-f]{6}$/i);for(const p of PARAMS[id]??[])expect(typeof parameterValue(m,p.k)).toBe(typeof p.d)});
  it('uses unique download titles of no more than two words',()=>{expect(new Set(Object.values(DOWNLOAD_TITLES)).size).toBe(ALL.length);expect(ALL.every(id=>DOWNLOAD_TITLES[id].trim().split(/\s+/).length<=2)).toBe(true)});
  it('rejects unknown and deleted model ids',()=>{expect(isModelId('vicky')).toBe(true);expect(isModelId('chibi')).toBe(false);expect(isModelId(null)).toBe(false)});

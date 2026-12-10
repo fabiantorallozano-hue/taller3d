@@ -1,3 +1,4 @@
+import {FIGURES,standFigure} from './stand-figures';
 import {ALL,KT,DEF,TAGS,PARAMS,IMPS,DOWNLOAD_TITLES} from './registry.js';import type {ModelConfig,ModelId,ParamKey,Bed} from '../types';import {load,save} from '../../../shared/services/storage';
 export function isModelId(value:unknown):value is ModelId{return typeof value==='string'&&ALL.includes(value as ModelId)}
 export function createModel(id:ModelId,patch:Partial<ModelConfig>={}):ModelConfig{
@@ -5,6 +6,7 @@ export function createModel(id:ModelId,patch:Partial<ModelConfig>={}):ModelConfi
  for(const p of PARAMS[id]??[]){
   const value=m[p.k];if(value===undefined||typeof value!==typeof p.d)Object.assign(m,{[p.k]:p.d});
  }
+ if(id==='standmando'){m.figure=standFigure(m.figure);m.t=FIGURES[m.figure].label;if(m.figureColors&&typeof m.figureColors==='object')m.figureColors=Object.fromEntries(Object.entries(m.figureColors).filter(([key])=>Object.prototype.hasOwnProperty.call(FIGURES,key)));}
  if(id==='qrcode'){
   if(typeof m.t!=='string')m.t=DEF.qrcode.t!;
   if(!['L','M','Q','H'].includes(m.qrCorrection??''))m.qrCorrection='M';
@@ -27,6 +29,7 @@ export function fileName(o:ModelConfig){
  const title=fileSlug(DOWNLOAD_TITLES[o.forma]);
  // QR content can be a private URL or text, not a list of names.
  if(o.forma==='qrcode')return title+'.3mf';
+ if(o.forma==='standmando')return title+'-'+fileSlug(FIGURES[standFigure(o.figure)].label)+'.3mf';
  const names=lines(o),first=fileSlug(names[0]).slice(0,120).replace(/-$/,'')||'nombre';
  const suffix=names.length>1?'-y-'+(names.length-1)+'-mas':'';
  return title+'-'+first+suffix+'.3mf';

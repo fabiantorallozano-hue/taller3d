@@ -13,6 +13,7 @@ export const FONTS:string[] = [
   "Rubik"
 ];
 export const NOMBRES:Record<ModelId,string> = {
+  standmando: "Soporte modular para mandos",
   "qrcode": "Código QR personalizable",
   "vicky": "Llavero con nombre en relieve",
   "bolalazo": "Bola de Navidad con lazo y arbolito",
@@ -23,6 +24,7 @@ export const NOMBRES:Record<ModelId,string> = {
 };
 // Stable, unique download titles (at most two words); catalogue labels remain unchanged.
 export const DOWNLOAD_TITLES:Record<ModelId,string> = {
+  standmando: "Soporte mando",
   qrcode: "Código QR",
   vicky: "Llavero relieve",
   bolalazo: "Bola lazo",
@@ -32,6 +34,7 @@ export const DOWNLOAD_TITLES:Record<ModelId,string> = {
   matricula: "Matrícula española"
 };
 export const DESC:Record<ModelId,string> = {
+  standmando: "Soporte para mandos con figura intercambiable. Elige un diseño de videojuegos o series y personaliza sus colores.",
   "qrcode": "Placa con código QR en relieve para enlaces y textos. Ajusta las medidas y los colores para imprimirla en 3D.",
   "vicky": "Nombre en relieve sobre una base que sigue su silueta, con anilla lateral. Personaliza el texto, la letra, el tamaño y los dos colores.",
   "bolalazo": "Bola con marco calado: lazo, copo de nieve y arbolito, y una banda central con tu nombre en relieve.",
@@ -41,6 +44,7 @@ export const DESC:Record<ModelId,string> = {
   "matricula": "Llavero con formato de matrícula española, banda azul, estrellas, letra del país y anilla integrada. Personaliza la numeración, colores, tamaño y grosor."
 };
 export const TAGS:Record<ModelId,string[]> = {
+  standmando: ["Utilidades","Gaming","Mandos","Multicolor"],
   "qrcode": ["Utilidades","QR","Multicolor","Relieve"],
   "vicky": [
     "Llaveros",
@@ -80,16 +84,19 @@ export const ALL:ModelId[] = [
   "bolalazo",
   "matricula",
   "vicky",
-  "qrcode"
+  "qrcode",
+  "standmando"
 ];
 export const KT:ModelId[] = [
   "bola",
   "bolalazo",
   "matricula",
   "vicky",
-  "qrcode"
+  "qrcode",
+  "standmando"
 ];
 export const DEF:Record<ModelId,Partial<ModelConfig>> = {
+  standmando: {t:"Spider-Man",figure:"spiderman",figureScale:100,rel:2,cl:"#d72638",cb:"#25272c"},
   "qrcode": {"t":"https://makerworld.com/en","font":"Arial","rel":0.8,"cl":"#000000","cb":"#ffffff","base":1.6,"qrSize":62,"qrCorrection":"M"},
   "vicky": {
     "t": "Vicky",
@@ -333,6 +340,7 @@ export const PARAMS:Partial<Record<ModelId,Parameter[]>> = {
   ]
 };
 export const UI:Record<ModelId,ModelUI> = {
+  standmando: {cl:"Figura",cb:"Soporte"},
   "qrcode": {"cl":"Código QR","cb":"Base"},
   "vicky": {
     "nom": 1,

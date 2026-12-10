@@ -9,3 +9,4 @@
 .font-option-example{font-size:23px;line-height:1.35;overflow-wrap:anywhere;word-break:break-word}
 .font-option-selected{font-size:.72rem;color:var(--accent);font-weight:700}
 @media (max-width:760px){.font-gallery{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));max-height:310px}}
+.stand-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}.stand-option{align-items:center;text-align:center;justify-items:center;min-height:124px;padding:8px}.stand-option[aria-pressed=true]{padding:7px}.stand-figure-preview{max-width:100%;height:auto;display:block;filter:drop-shadow(0 1px 2px #0005)}.stand-featured{display:grid;justify-items:center;gap:6px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);text-align:center;margin-bottom:12px}.stand-featured .note{margin:0}

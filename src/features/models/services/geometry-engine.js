@@ -1,3 +1,4 @@
+import {loadStand,standGeometry,standExport,standFallback} from './stand';
 import {qrSettings,qrGeometry,qrExport} from './qr';
 import marcoUrl from '../assets/marco.png';
 import VICKY_MESH from '../assets/vicky.mesh.json';
@@ -648,8 +649,8 @@ export function createGeometryEngine(bed){
     host.appendChild(st);host._v=host._v||{rx:52,rz:-32};host._fit=lay;ajustarCapas(host);return lay;
   }
 
-  async function preview(o){if(o.forma==='qrcode')return qrGeometry(o,bed);return new Promise((resolve,reject)=>{(o.tipo?generarK:generar3MF)(o,resolve).catch(reject)})}
-  async function export3mf(o){if(o.forma==='qrcode')return qrExport(o,bed);return (o.tipo?generarK:generar3MF)(o)}
-  async function fallback(host,o,full){await document.fonts?.load('40px "'+(o.tipo==='vicky'?vickyFuente(o):o.tipo==='matricula'?matriculaFuente(o):o.font)+'"').catch(()=>{});if(o.tipo==='bolalazo')await marcoImg.decode().catch(()=>{});return escena(host,o,full)}
+  async function preview(o){if(o.forma==='standmando')return standGeometry(o,bed,await loadStand(),true);if(o.forma==='qrcode')return qrGeometry(o,bed);return new Promise((resolve,reject)=>{(o.tipo?generarK:generar3MF)(o,resolve).catch(reject)})}
+  async function export3mf(o){if(o.forma==='standmando')return standExport(o,bed,await loadStand());if(o.forma==='qrcode')return qrExport(o,bed);return (o.tipo?generarK:generar3MF)(o)}
+  async function fallback(host,o,full){if(o.forma==='standmando'){const lay=standFallback(host,standGeometry(o,bed,await loadStand(),true),bed);host._v=host._v||{rx:52,rz:-32};host._fit=lay;ajustarCapas(host);return lay;}await document.fonts?.load('40px "'+(o.tipo==='vicky'?vickyFuente(o):o.tipo==='matricula'?matriculaFuente(o):o.font)+'"').catch(()=>{});if(o.tipo==='bolalazo')await marcoImg.decode().catch(()=>{});return escena(host,o,full)}
   return {preview,export3mf,fallback,adjustFallback:ajustarCapas,lineas,pieces:o=>o.tipo?piezasK(o):piezas(o)};
 }

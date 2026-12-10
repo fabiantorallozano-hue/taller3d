@@ -52,8 +52,8 @@ try{
  await send('Page.setDownloadBehavior',{behavior:'allow',downloadPath:downloads});
  await navigate(base+'#calculadora',"!!document.querySelector('#precio')&&!document.querySelector('#calculadora').hidden");
  await check("!document.querySelector('#m-out')",'3D feature is deferred on direct calculator route');
- await click('t-modelos');await wait(()=>evaluate("document.querySelectorAll('#m-out .model').length===7"),'catalog on demand');
- await wait(()=>evaluate("document.querySelectorAll('#m-out .model img,#m-out .model .stage').length===7"),'seven thumbnails');
+ await click('t-modelos');await wait(()=>evaluate("document.querySelectorAll('#m-out .model').length===8"),'catalog on demand');
+ await wait(()=>evaluate("document.querySelectorAll('#m-out .model img,#m-out .model .stage').length===8"),'eight thumbnails');
  await check("Array.from(document.querySelectorAll('#m-chips button')).map(x=>x.textContent).join(',')==='Todos,Navidad,Llaveros,Utilidades'",'categories');
  await evaluate("Array.from(document.querySelectorAll('#m-chips button')).find(x=>x.textContent==='Llaveros').click()");
  await wait(()=>evaluate("document.querySelectorAll('#m-out .model').length===2"),'keyring filter');

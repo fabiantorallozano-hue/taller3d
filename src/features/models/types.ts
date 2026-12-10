@@ -1,8 +1,9 @@
-export const modelIds=['disco','copo','bola','bolalazo','matricula','vicky','qrcode'] as const;
+export const modelIds=['disco','copo','bola','bolalazo','matricula','vicky','qrcode','standmando'] as const;
 export type ModelId=typeof modelIds[number];
 export type Category='Todos'|'Navidad'|'Llaveros'|'Utilidades';
 export type ParamKey='esc'|'base'|'banda'|'pais'|'borde'|'agj'|'lado'|'dec'|'ndec'|'tdec'|'lazo'|'qrSize';
 export interface ModelConfig {
+ figure?:import('./services/stand-figures').StandFigure;figureScale?:number;figureColors?:import('./services/stand-figures').FigureColors;
  id:ModelId;forma:ModelId;tipo?:ModelId;t:string;font:string;gr:number;rel:number;cl:string;cb:string;cx?:string;ce?:string;
  esc?:number;base?:number;banda?:boolean;pais?:string;borde?:number;agj?:number;lado?:boolean;dec?:string;ndec?:number;tdec?:number;lazo?:boolean;versionMatricula?:number;qrSize?:number;qrCorrection?:'L'|'M'|'Q'|'H';
 }

@@ -8,3 +8,6 @@ coverage/
 playwright-report/
 test-results/
 playwright/.cache/
+# Licensed source geometry: local use only
+public/stand-reference.local.json
+/stand-reference.local.json
