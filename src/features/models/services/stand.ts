@@ -1,4 +1,3 @@
-import {readStandReference,importStandReference} from './stand-reference';
 import {triangulate} from './stand-triangulate.js';
 import type {Bed,Geometry,ModelConfig,Point3,MeshPart} from '../types';
 import {FIGURES,standFigure,figureColor,figurePalette,type FigureRegion,type FigureShape} from './stand-figures';
@@ -8,8 +7,7 @@ type P=[number,number];
 type Indexed={vertices:Point3[];triangles:[number,number,number][]};
 export type StandReference={stand:Indexed;spider:Indexed};
 let cached:Promise<StandReference>|undefined;
-export function loadStand(){return cached??=(Promise.resolve().then(async()=>{const saved=readStandReference();if(saved)return saved;if(!import.meta.env.DEV)throw Error('stand-reference');const r=await fetch(import.meta.env.BASE_URL+'stand-reference.local.json');if(!r.ok)throw Error('stand-reference');return r.json() as Promise<StandReference>}).catch(()=>{cached=undefined;throw Error('stand-reference')}))}
-export async function uploadStand(file:File){const source=await importStandReference(file);cached=Promise.resolve(source);return source}
+export function loadStand(){return cached??=(fetch(import.meta.env.BASE_URL+'stand-reference.json').then(r=>{if(!r.ok)throw Error('stand-reference');return r.json() as Promise<StandReference>}).catch(()=>{cached=undefined;throw Error('stand-reference')}))}
 const area=(p:P[])=>p.reduce((s,a,i)=>{const b=p[(i+1)%p.length];return s+a[0]*b[1]-a[1]*b[0]},0)/2;
 const orient=(p:P[],ccw:boolean)=>((area(p)>0)===ccw?p.slice():p.slice().reverse());
 const at=(p:P,z:number):Point3=>[p[0],p[1],z];

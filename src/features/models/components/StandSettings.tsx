@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react';
 import type {ModelConfig} from '../types';
 import {FIGURES,standFigure,figureRegions,regionPath,figurePalette,figureColor,type StandFigure} from '../services/stand-figures';
-import {loadStand,spiderPreviewPath,uploadStand} from '../services/stand';
+import {loadStand,spiderPreviewPath} from '../services/stand';
 import {Fieldset} from '../../../shared/components/Fieldset';
 
 function FigurePreview({id,model,spider,large=false}:{id:StandFigure;model:ModelConfig;spider:string;large?:boolean}){
@@ -10,13 +10,12 @@ function FigurePreview({id,model,spider,large=false}:{id:StandFigure;model:Model
  </svg>;
 }
 export function StandSettings({model,onChange}:{model:ModelConfig;onChange:(p:Partial<ModelConfig>)=>void}){
- const selected=standFigure(model.figure),[spider,setSpider]=useState(''),[reference,setReference]=useState<'loading'|'ready'|'missing'>('loading'),[referenceNote,setReferenceNote]=useState('');
- useEffect(()=>{let active=true;loadStand().then(s=>{if(active){setSpider(spiderPreviewPath(s));setReference('ready')}}).catch(()=>{if(active)setReference('missing')});return()=>{active=false}},[]);
+ const selected=standFigure(model.figure),[spider,setSpider]=useState('');
+ useEffect(()=>{let active=true;loadStand().then(s=>{if(active)setSpider(spiderPreviewPath(s))}).catch(()=>{});return()=>{active=false}},[]);
  const palette=figurePalette(selected);
- async function importFile(file?:File){if(!file)return;setReferenceNote('Leyendo el 3MF original…');try{const source=await uploadStand(file);setSpider(spiderPreviewPath(source));setReference('ready');setReferenceNote('Referencia cargada en este navegador.');onChange({});}catch{setReferenceNote('Selecciona el archivo original Stand+Base.3mf de Fatto3D, sin modificaciones.')}}
  function changeColor(key:string,value:string){onChange({figureColors:{...model.figureColors,[selected]:{...model.figureColors?.[selected],[key]:value}}})}
  function resetColors(){const next={...model.figureColors};delete next[selected];onChange({figureColors:next,...(selected==='spiderman'?{cl:FIGURES.spiderman.front.color}:{})})}
- return <>{reference!=='ready'&&<Fieldset title="Archivo original del soporte"><p className="note">Por la licencia del diseño de Fatto3D, el soporte no se distribuye con esta web. Carga tu copia original para personalizarlo. Se procesa y guarda solo en este navegador.</p><label>Importar Stand+Base.3mf<input type="file" accept=".3mf" onChange={e=>{void importFile(e.target.files?.[0]);e.target.value=''}}/></label>{referenceNote&&<p role="status" className="note">{referenceNote}</p>}</Fieldset>}<Fieldset title="Figura intercambiable" id="f-figura">
+ return <><Fieldset title="Figura intercambiable" id="f-figura">
  <div className="stand-featured"><FigurePreview id={selected} model={model} spider={spider} large/><strong>{FIGURES[selected].label}</strong><span className="note">Vista frontal de la geometría y los colores reales</span></div>
  {['Videojuegos','Series y cine'].map(group=><div key={group}><p className="note">{group}</p><div className="stand-gallery" role="group" aria-label={group}>
  {Object.entries(FIGURES).filter(([,f])=>f.group===group).map(([id,f])=><button type="button" className="font-option stand-option" key={id} aria-label={f.label} aria-pressed={selected===id} onClick={()=>onChange({figure:id as StandFigure,t:f.label})}><FigurePreview id={id as StandFigure} model={model} spider={spider}/><span className="font-option-name">{f.label}</span></button>)}</div></div>)}

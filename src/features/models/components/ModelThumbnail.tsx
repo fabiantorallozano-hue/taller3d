@@ -5,7 +5,7 @@ export function ModelThumbnail({id,runtime}:{id:ModelId;runtime:ModelRuntime}){
  useEffect(()=>{if(!fallback||!host.current)return;const el=host.current;let active=true;
   const temp=document.createElement('span');temp.style.width=el.clientWidth+'px';temp.style.height=el.clientHeight+'px';
   Object.assign(temp,{_v:{rx:52,rz:-32,z:1}});
-  runtime.geometry.fallback(temp,createModel(id),false).then(()=>{if(!active)return;el.replaceChildren(...Array.from(temp.childNodes));Object.assign(el,{_v:{rx:52,rz:-32,z:1},_fit:(temp as unknown as {_fit:unknown})._fit});runtime.geometry.adjustFallback(el)}).catch(()=>{if(active&&id==='standmando'){el.textContent='Requiere el 3MF original';el.style.display='grid';el.style.placeItems='center';}});
+  runtime.geometry.fallback(temp,createModel(id),false).then(()=>{if(!active)return;el.replaceChildren(...Array.from(temp.childNodes));Object.assign(el,{_v:{rx:52,rz:-32,z:1},_fit:(temp as unknown as {_fit:unknown})._fit});runtime.geometry.adjustFallback(el)}).catch(()=>{if(active&&id==='standmando'){el.textContent='Vista previa no disponible';el.style.display='grid';el.style.placeItems='center';}});
   const observer=new ResizeObserver(()=>runtime.geometry.adjustFallback(el));observer.observe(el);
   return()=>{active=false;observer.disconnect();el.replaceChildren()};
  },[fallback,id,runtime]);
