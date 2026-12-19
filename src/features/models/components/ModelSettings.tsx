@@ -2,7 +2,7 @@ import {StandSettings} from './StandSettings';
 import {QrSettings} from './QrSettings';
 import {useState} from 'react';import type {ModelConfig} from '../types';import {UI} from '../services/registry.js';import {parameterValue} from '../services/catalog';import {registerFont} from '../services/fonts';import {Fieldset} from '../../../shared/components/Fieldset';import {ModelParameters} from './ModelParameters';import {FontPicker} from './FontPicker';
 function TextModelSettings({model,onChange}:{model:ModelConfig;onChange:(p:Partial<ModelConfig>)=>void}){
- const u=UI[model.forma],mat=model.forma==='matricula',vicky=model.forma==='vicky',exact=mat||vicky;
+ const u=UI[model.forma],mat=model.forma==='matricula',vicky=model.forma==='vicky',exact=mat||vicky||model.forma==='maria';
  const [custom,setCustom]=useState<string[]>([]),[message,setMessage]=useState('Las fuentes que añadas duran hasta que cierres la página.');
  async function upload(f?:File){if(!f)return;try{const name=await registerFont(f,custom);setCustom(a=>[...a,name]);onChange({font:name});setMessage('Fuente «'+name+'» añadida. Dura hasta que cierres la página.')}catch{setMessage('No se pudo leer esa fuente. Prueba .ttf, .otf, .woff o .woff2.')}}
  const color=(key:'cl'|'cb'|'cx'|'ce',label:string,fallback:string)=><label key={key}>{label}<input type="color" id={'m-'+key} value={model[key]??fallback} onChange={e=>onChange({[key]:e.target.value})}/></label>;

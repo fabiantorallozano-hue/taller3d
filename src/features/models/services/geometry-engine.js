@@ -1,3 +1,4 @@
+import {bubbleTriangles,bubbleHeights,indexedBubble} from './bubble';
 import {loadStand,standGeometry,standExport,standFallback} from './stand';
 import {qrSettings,qrGeometry,qrExport} from './qr';
 import marcoUrl from '../assets/marco.png';
@@ -246,27 +247,27 @@ export function createGeometryEngine(bed){
       if(pt.mesh){
         var v=pt.mesh.v.map(function(q){return [q[0]*pt.scale+p.px,q[1]*pt.scale+p.py,pt.z0+(q[2]-(pt.sourceZ0!==undefined?pt.sourceZ0:pt.z0===0?0:2.4))/(pt.sourceHeight|| (pt.z0===0?2.4:.8))*(pt.z1-pt.z0)]});
         pt.mesh.t.forEach(function(t){g.tris.push(v[t[0]],v[t[1]],v[t[2]])});
-      }else{var tr=pt.mask?matriculaExtruir(p,pt):extrudeMaskContour(p,pt);for(var j=0;j<tr.length;j++)g.tris.push(tr[j])}
+      }else{var tr=pt.rounded?bubbleTriangles(bubbleMask(p,pt),[p.px-p.w/2,p.py+p.h/2,pt.z0],pt.z1-pt.z0):pt.mask?matriculaExtruir(p,pt):extrudeMaskContour(p,pt);for(var j=0;j<tr.length;j++)g.tris.push(tr[j])}
     })});return {parts:order.filter(function(g){return g.tris.length}),n:ps.length,largos:layout.largos,layout:layout};
   }
   function generarMatricula(o,hook){
-    var pre=document.fonts&&document.fonts.load?document.fonts.load('40px "'+(o.tipo==='vicky'?vickyFuente(o):matriculaFuente(o))+'"'):Promise.resolve();
+    var pre=document.fonts&&document.fonts.load?document.fonts.load('40px "'+(o.tipo==='vicky'||o.tipo==='maria'?vickyFuente(o):matriculaFuente(o))+'"'):Promise.resolve();
     return pre.catch(function(){}).then(function(){
-      var g=matriculaGeometria(o);if(hook){hook(g);return}
-      if(!g.layout.cabe||+pv(o,'base')+Math.max(.4,+o.rel||(o.tipo==='vicky'?1.2:.8))>BEDZ)throw new Error('no-cabe');
-      if(!g.parts.some(function(p){return p.n===(o.tipo==='vicky'?'Letras':'Matricula')}))throw new Error('vacio');
+      var g=matriculaGeometria(o);if(hook){if(o.tipo==='maria')g.parts=g.parts.map(p=>p.n==='Letras'?{n:p.n,c:p.c,tris:[],indexed:indexedBubble(p.tris)}:p);hook(g);return}
+      if(!g.layout.cabe||+pv(o,'base')+Math.max(.4,+o.rel||(o.tipo==='maria'?3.2:o.tipo==='vicky'?1.2:.8))>BEDZ)throw new Error('no-cabe');
+      if(!g.parts.some(function(p){return p.n===(o.tipo==='vicky'||o.tipo==='maria'?'Letras':'Matricula')}))throw new Error('vacio');
       var materials=[],ob='',comp='';
       g.parts.forEach(function(p,i){var color=p.c.toUpperCase(),k=materials.indexOf(color);if(k<0){k=materials.length;materials.push(color)}
         ob+='<object id="'+(i+2)+'" name="'+p.n+'" type="model" pid="1" pindex="'+k+'">'+meshXML(p.tris,1,k)+'</object>';comp+='<component objectid="'+(i+2)+'"/>';
       });
       var id=g.parts.length+2;
-      var model='<?xml version="1.0" encoding="UTF-8"?><model unit="millimeter" xml:lang="es-ES" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><metadata name="Application">Taller 3D</metadata><resources><basematerials id="1">'+materials.map(function(c,i){return '<base name="Color '+(i+1)+'" displaycolor="'+c+'FF"/>'}).join('')+'</basematerials>'+ob+'<object id="'+id+'" name="'+(o.tipo==='vicky'?'Llavero nombre':'Llavero matricula')+'" type="model"><components>'+comp+'</components></object></resources><build><item objectid="'+id+'"/></build></model>';
+      var model='<?xml version="1.0" encoding="UTF-8"?><model unit="millimeter" xml:lang="es-ES" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><metadata name="Application">Taller 3D</metadata><resources><basematerials id="1">'+materials.map(function(c,i){return '<base name="Color '+(i+1)+'" displaycolor="'+c+'FF"/>'}).join('')+'</basematerials>'+ob+'<object id="'+id+'" name="'+(o.tipo==='maria'?'Llavero Bubble':o.tipo==='vicky'?'Llavero nombre':'Llavero matricula')+'" type="model"><components>'+comp+'</components></object></resources><build><item objectid="'+id+'"/></build></model>';
       return zipMulti([{name:'[Content_Types].xml',data:'<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>'},{name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>'},{name:'3D/3dmodel.model',data:model}]);
     });
   }
 
 
-  function vickyFuente(o){return o.font==='Original 3MF'?'Pacifico':o.font}
+  function vickyFuente(o){return o.font==='Original 3MF'?(o.tipo==='maria'?'Bagel Fat One':'Pacifico'):o.font}
   function vickyMask(c){
     var d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,m=new Uint8Array(c.width*c.height);
     for(var i=0;i<m.length;i++)m[i]=d[4*i+3]>127?1:0;return m;
@@ -413,9 +414,11 @@ export function createGeometryEngine(bed){
     }catch(e){return extrudeMaskStrips(p,pt)}
   }
 
-  function pVicky(o,t){
-    var e=+pv(o,'esc')/100,B=+pv(o,'base'),R=Math.max(.4,+o.rel||1.2),border=+pv(o,'borde')*e,hole=+pv(o,'agj')*e/2,right=!!pv(o,'lado'),S=16;
-    var exact=t==='Vicky'&&o.font==='Original 3MF'&&+pv(o,'borde')===3&&+pv(o,'agj')===4.5&&!right;
+  function pVicky(o,t){return pName(o,t,false)}
+  function pBubble(o,t){return pName(o,t,true)}
+  function pName(o,t,bubble){
+    var e=+pv(o,'esc')/100,B=+pv(o,'base'),R=Math.max(.4,+o.rel||(bubble?3.2:1.2)),border=+pv(o,'borde')*e,hole=+pv(o,'agj')*e/2,right=!!pv(o,'lado'),S=bubble?10:16;
+    var exact=!bubble&&t==='Vicky'&&o.font==='Original 3MF'&&+pv(o,'borde')===3&&+pv(o,'agj')===4.5&&!right;
     if(exact){
       var W=44.128*e,H=25.0744*e;
       return {w:W,h:H,S:S,alto:B+R,parts:['base','letras'].map(function(k,i){
@@ -425,7 +428,7 @@ export function createGeometryEngine(bed){
     var font=vickyFuente(o),str=String(t).trim().slice(0,40)||'Nombre';
     mcx.font='100px "'+font+'", sans-serif';mcx.textAlign='left';mcx.textBaseline='alphabetic';
     var m=mcx.measureText(str),L=m.actualBoundingBoxLeft||0,U=m.actualBoundingBoxRight||m.width,A=m.actualBoundingBoxAscent||75,D=m.actualBoundingBoxDescent||0;
-    var f=Math.min(19.0793*e/Math.max(1,A+D),150*e/Math.max(1,L+U)),tw=(L+U)*f,th=(A+D)*f,fs=100*f,ring=hole+2.25*e,pad=1;
+    var f=Math.min((bubble?12.25:19.0793)*e/Math.max(1,A+D),150*e/Math.max(1,L+U)),tw=(L+U)*f,th=(A+D)*f,fs=100*f,ring=hole+2.25*e,pad=1;
     var W=Math.ceil((tw+2*border+2*ring+2*pad)*S)/S,H=Math.ceil((th+2*Math.max(border,ring)+2*pad)*S)/S;
     var left=pad+border+(right?0:2*ring),cy=H/2,baseline=cy+(A-D)*f/2;
     var base=cv(W,H,S),letters=cv(W,H,S);
@@ -461,7 +464,7 @@ export function createGeometryEngine(bed){
     x0=Math.max(0,x0-2);y0=Math.max(0,y0-2);x1=Math.min(ww,x1+2);y1=Math.min(hh,y1+2);
     function crop(source){var c=document.createElement('canvas');c.width=x1-x0;c.height=y1-y0;c.getContext('2d').drawImage(source,x0,y0,c.width,c.height,0,0,c.width,c.height);return c}
     W=(x1-x0)/S;H=(y1-y0)/S;
-    return {w:W,h:H,S:S,alto:B+R,largo:str!==String(t).trim(),parts:[{n:'Base',c:o.cb,z0:0,z1:B,canvas:crop(base.c),S:S},{n:'Letras',c:o.cl,z0:B,z1:B+R,canvas:crop(letters.c),S:S}]};
+    return {w:W,h:H,S:S,alto:B+R,largo:str!==String(t).trim(),parts:[{n:'Base',c:o.cb,z0:0,z1:B,canvas:crop(base.c),S:S},{n:'Letras',c:o.cl,z0:B,z1:B+R,canvas:crop(letters.c),S:S,rounded:bubble}]};
   }
 
   // The QR uses an independent, exact grid mesh; masks are only for CSS fallback.
@@ -475,12 +478,13 @@ export function createGeometryEngine(bed){
     ]};
   }
   function piezasK(o){
-    var L=o.tipo==='qrcode'?[pQr(o)]:lineas(o).map(function(t){return o.tipo==='bolalazo'?pMarco(o,t):o.tipo==='matricula'?pMatricula(o,t):o.tipo==='vicky'?pVicky(o,t):pBola(o,t)});
+    var L=o.tipo==='qrcode'?[pQr(o)]:lineas(o).map(function(t){return o.tipo==='bolalazo'?pMarco(o,t):o.tipo==='matricula'?pMatricula(o,t):o.tipo==='vicky'?pVicky(o,t):o.tipo==='maria'?pBubble(o,t):pBola(o,t)});
     L.forEach(function(p){p.x0=-p.w/2;p.x1=p.w/2;p.y0=-p.h/2;p.y1=p.h/2});return L;
   }
   function maskCanvas(p,pt){if(pt.canvas)return pt.canvas;var q=cv(p.w,p.h,p.S);pt.draw(q.g);return q.c}
+  function bubbleMask(p,pt){var c=maskCanvas(p,pt),rgba=c.getContext('2d').getImageData(0,0,c.width,c.height).data,alpha=new Uint8Array(c.width*c.height);for(var i=0;i<alpha.length;i++)alpha[i]=rgba[4*i+3];return {alpha,width:c.width,height:c.height,samples:pt.S||p.S}}
   function generarK(o,hook){
-    if(o.tipo==='matricula'||o.tipo==='vicky')return generarMatricula(o,hook);
+    if(o.tipo==='matricula'||o.tipo==='vicky'||o.tipo==='maria')return generarMatricula(o,hook);
     var pre=Promise.all([document.fonts?.load('40px "'+o.font+'"').catch(()=>{}),o.tipo==='bolalazo'?marcoImg.decode().catch(()=>{}):Promise.resolve()]);
     return pre.catch(function(){}).then(function(){
       var ps=piezasK(o),tr=[],nom=[],col=[],layout=colocar(ps);if(!hook&&(!layout.cabe||+pv(o,'base')+RZ(o)>BEDZ))throw new Error('no-cabe');
@@ -569,7 +573,8 @@ export function createGeometryEngine(bed){
     if(o.forma==='copo'){
       var b=p.sb,u='url("'+p.url+'")';
       d.style.left=b.x0+'px';d.style.top=(-b.y1)+'px';d.style.width=(b.x1-b.x0)+'px';d.style.height=(b.y1-b.y0)+'px';d.style.borderRadius='0';
-      ['-webkit-mask-image','mask-image'].forEach(function(k){d.style.setProperty(k,u)});
+      if(heights){for(var i=0;i<heights.length;i++)layerImage.data[4*i+3]=heights[i]>=th*j/n&&heights[i]>0?255:0;ctx.putImageData(layerImage,0,0);u='url("'+layer.toDataURL()+'")'}
+          ['-webkit-mask-image','mask-image'].forEach(function(k){d.style.setProperty(k,u)});
       ['-webkit-mask-size','mask-size'].forEach(function(k){d.style.setProperty(k,'100% 100%')});
       ['-webkit-mask-repeat','mask-repeat'].forEach(function(k){d.style.setProperty(k,'no-repeat')});
     }else{
@@ -636,6 +641,11 @@ export function createGeometryEngine(bed){
       var pc=mk('div','pc');pc.style.left=(BEDX/2+p.px)+'px';pc.style.top=(BEDY/2-p.py)+'px';
       p.parts.forEach(function(pt){
         var u='url("'+maskCanvas(p,pt).toDataURL()+'")',th=pt.z1-pt.z0,n=full?Math.min(60,Math.ceil(th*10)):Math.min(3,Math.ceil(th)),j;
+        var heights,layer,ctx,layerImage;
+        if(pt.rounded){
+          var mask=bubbleMask(p,pt);heights=bubbleHeights(mask,th);n=full?Math.min(30,Math.max(10,Math.ceil(th*8))):7;
+          layer=document.createElement('canvas');layer.width=mask.width;layer.height=mask.height;ctx=layer.getContext('2d');layerImage=ctx.createImageData(layer.width,layer.height);
+        }
         for(j=0;j<n;j++){
           var d=mk('div','sl');d.style.inset='auto';d.style.padding='0';d.style.left=(-p.w/2)+'px';d.style.top=(-p.h/2)+'px';d.style.width=p.w+'px';d.style.height=p.h+'px';
           d.style.background=shade(pt.c,n>1?.65+.35*j/(n-1):1);d.style.transform='translateZ('+(pt.z0+th*(j+1)/n)+'px)';
@@ -651,6 +661,6 @@ export function createGeometryEngine(bed){
 
   async function preview(o){if(o.forma==='standmando')return standGeometry(o,bed,await loadStand(),true);if(o.forma==='qrcode')return qrGeometry(o,bed);return new Promise((resolve,reject)=>{(o.tipo?generarK:generar3MF)(o,resolve).catch(reject)})}
   async function export3mf(o){if(o.forma==='standmando')return standExport(o,bed,await loadStand());if(o.forma==='qrcode')return qrExport(o,bed);return (o.tipo?generarK:generar3MF)(o)}
-  async function fallback(host,o,full){if(o.forma==='standmando'){const lay=standFallback(host,standGeometry(o,bed,await loadStand(),true),bed);host._v=host._v||{rx:52,rz:-32};host._fit=lay;ajustarCapas(host);return lay;}await document.fonts?.load('40px "'+(o.tipo==='vicky'?vickyFuente(o):o.tipo==='matricula'?matriculaFuente(o):o.font)+'"').catch(()=>{});if(o.tipo==='bolalazo')await marcoImg.decode().catch(()=>{});return escena(host,o,full)}
+  async function fallback(host,o,full){if(o.forma==='standmando'){const lay=standFallback(host,standGeometry(o,bed,await loadStand(),true),bed);host._v=host._v||{rx:52,rz:-32};host._fit=lay;ajustarCapas(host);return lay;}await document.fonts?.load('40px "'+(o.tipo==='vicky'||o.tipo==='maria'?vickyFuente(o):o.tipo==='matricula'?matriculaFuente(o):o.font)+'"').catch(()=>{});if(o.tipo==='bolalazo')await marcoImg.decode().catch(()=>{});return escena(host,o,full)}
   return {preview,export3mf,fallback,adjustFallback:ajustarCapas,lineas,pieces:o=>o.tipo?piezasK(o):piezas(o)};
 }

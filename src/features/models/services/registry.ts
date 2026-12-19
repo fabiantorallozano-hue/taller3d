@@ -1,5 +1,6 @@
 import type {ModelId,ModelConfig,ModelUI,Printer,Parameter,ParamKey} from '../types';
 export const FONTS:string[] = [
+  "Bagel Fat One",
   "Pacifico",
   "Lobster",
   "Bangers",
@@ -13,6 +14,7 @@ export const FONTS:string[] = [
   "Rubik"
 ];
 export const NOMBRES:Record<ModelId,string> = {
+  maria: "Llavero Bubble",
   standmando: "Soporte modular para mandos",
   "qrcode": "Código QR personalizable",
   "vicky": "Llavero con nombre en relieve",
@@ -24,6 +26,7 @@ export const NOMBRES:Record<ModelId,string> = {
 };
 // Stable, unique download titles (at most two words); catalogue labels remain unchanged.
 export const DOWNLOAD_TITLES:Record<ModelId,string> = {
+  maria: "Llavero Bubble",
   standmando: "Soporte mando",
   qrcode: "Código QR",
   vicky: "Llavero relieve",
@@ -34,6 +37,7 @@ export const DOWNLOAD_TITLES:Record<ModelId,string> = {
   matricula: "Matrícula española"
 };
 export const DESC:Record<ModelId,string> = {
+  maria: "Llavero personalizable con letras abombadas en relieve, base de silueta y anilla integrada. Elige nombre, tamaño, tipografía y colores.",
   standmando: "Soporte para mandos con figura intercambiable. Elige un diseño de videojuegos o series y personaliza sus colores.",
   "qrcode": "Placa con código QR en relieve para enlaces y textos. Ajusta las medidas y los colores para imprimirla en 3D.",
   "vicky": "Nombre en relieve sobre una base que sigue su silueta, con anilla lateral. Personaliza el texto, la letra, el tamaño y los dos colores.",
@@ -44,6 +48,7 @@ export const DESC:Record<ModelId,string> = {
   "matricula": "Llavero con formato de matrícula española, banda azul, estrellas, letra del país y anilla integrada. Personaliza la numeración, colores, tamaño y grosor."
 };
 export const TAGS:Record<ModelId,string[]> = {
+  maria: ["Llaveros","Nombre","Relieve","Bubble","Multicolor"],
   standmando: ["Utilidades","Gaming","Mandos","Multicolor"],
   "qrcode": ["Utilidades","QR","Multicolor","Relieve"],
   "vicky": [
@@ -85,9 +90,11 @@ export const ALL:ModelId[] = [
   "matricula",
   "vicky",
   "qrcode",
-  "standmando"
+  "standmando",
+  "maria"
 ];
 export const KT:ModelId[] = [
+  "maria",
   "bola",
   "bolalazo",
   "matricula",
@@ -96,6 +103,7 @@ export const KT:ModelId[] = [
   "standmando"
 ];
 export const DEF:Record<ModelId,Partial<ModelConfig>> = {
+  maria: {t:"Vicky",font:"Bagel Fat One",rel:3.2,cl:"#ffffff",cb:"#e241f9",base:2.7,esc:100,borde:3.5,agj:4.5,lado:false,versionMaria:3},
   standmando: {t:"Spider-Man",figure:"spiderman",figureScale:100,rel:2,cl:"#d72638",cb:"#25272c"},
   "qrcode": {"t":"https://makerworld.com/en","font":"Arial","rel":0.8,"cl":"#000000","cb":"#ffffff","base":1.6,"qrSize":62,"qrCorrection":"M"},
   "vicky": {
@@ -187,6 +195,13 @@ export const IMPS:Printer[] = [
   ]
 ];
 export const PARAMS:Partial<Record<ModelId,Parameter[]>> = {
+  maria: [
+    {k:"esc",t:"Tamaño",min:75,max:160,st:5,d:100,u:"%"},
+    {k:"borde",t:"Borde de la silueta",min:2,max:5,st:.25,d:3.5,u:"mm"},
+    {k:"agj",t:"Diámetro del agujero",min:3,max:7,st:.5,d:4.5,u:"mm"},
+    {k:"lado",t:"Anilla a la derecha",c:1,d:false},
+    {k:"base",t:"Grosor de la base",min:1.5,max:5,st:.1,d:2.7,u:"mm"}
+  ],
   "qrcode": [{"k":"qrSize","t":"Tamaño de la placa","min":40,"max":150,"st":1,"d":62,"u":"mm"},{"k":"base","t":"Grosor de la base","min":1,"max":6,"st":0.2,"d":1.6,"u":"mm"}],
   "vicky": [
     {
@@ -340,6 +355,7 @@ export const PARAMS:Partial<Record<ModelId,Parameter[]>> = {
   ]
 };
 export const UI:Record<ModelId,ModelUI> = {
+  maria: {nom:1,font:1,rel:1,nomT:"Nombres (uno por línea)",ph:"Vicky",cl:"Letras",cb:"Base"},
   standmando: {cl:"Figura",cb:"Soporte"},
   "qrcode": {"cl":"Código QR","cb":"Base"},
   "vicky": {

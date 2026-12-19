@@ -14,7 +14,7 @@ describe('visual font picker',()=>{
   render(<Harness/>);
   expect(screen.queryByRole('combobox')).toBeNull();
   expect(screen.queryByText('Vista previa de la fuente elegida')).toBeNull();
-  expect(screen.getAllByRole('button')).toHaveLength(14);
+  expect(screen.getAllByRole('button')).toHaveLength(15);
   expect(screen.getByRole('button',{name:/Pacifico/}).querySelector('.font-option-example')?.getAttribute('style')).toContain('Pacifico');
   const button=screen.getByRole('button',{name:/Orbitron/});
   fireEvent.click(button);
@@ -23,7 +23,7 @@ describe('visual font picker',()=>{
   expect(screen.getByRole('button',{name:/Original 3MF/}).querySelector('.font-option-example')?.getAttribute('style')).toContain('Pacifico');
   expect(button.querySelector('.font-option-example')?.getAttribute('style')).toContain('Orbitron');
   fireEvent.change(screen.getByRole('textbox',{name:'Cambiar nombre'}),{target:{value:'María\nPedro'}});
-  expect(screen.getAllByText('María',{selector:'.font-option-example'})).toHaveLength(14);
+  expect(screen.getAllByText('María',{selector:'.font-option-example'})).toHaveLength(15);
  });
  it('filters gallery and selects custom fonts',()=>{
   render(<Harness id="disco"/>);

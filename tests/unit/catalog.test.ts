@@ -3,7 +3,7 @@ import {ALL,PARAMS,TAGS,DOWNLOAD_TITLES} from '../../src/features/models/service
 import {createModel,isModelId,lines,fileName,parameterValue,printerBed,recommendations,sourceFont} from '../../src/features/models/services/catalog';
 import {modelIds} from '../../src/features/models/types';
 describe('model catalog contracts',()=>{
- it('keeps the registered models and types aligned',()=>{expect(ALL).toEqual([...modelIds]);expect(new Set(ALL).size).toBe(8)});
+ it('keeps the registered models and types aligned',()=>{expect(ALL).toEqual([...modelIds]);expect(new Set(ALL).size).toBe(9)});
  it.each(ALL)('creates complete defaults for %s',id=>{const m=createModel(id);expect(m.id).toBe(id);expect(m.forma).toBe(id);expect(m.t.length).toBeGreaterThan(0);expect(m.cl).toMatch(/^#[0-9a-f]{6}$/i);expect(m.cb).toMatch(/^#[0-9a-f]{6}$/i);for(const p of PARAMS[id]??[])expect(typeof parameterValue(m,p.k)).toBe(typeof p.d)});
  it('uses unique download titles of no more than two words',()=>{expect(new Set(Object.values(DOWNLOAD_TITLES)).size).toBe(ALL.length);expect(ALL.every(id=>DOWNLOAD_TITLES[id].trim().split(/\s+/).length<=2)).toBe(true)});
  it('rejects unknown and deleted model ids',()=>{expect(isModelId('vicky')).toBe(true);expect(isModelId('chibi')).toBe(false);expect(isModelId(null)).toBe(false)});
@@ -17,5 +17,5 @@ describe('model catalog contracts',()=>{
  it('does not disclose QR content in the filename',()=>expect(fileName(createModel('qrcode',{t:'https://example.com/private'}))).toBe('codigo-qr.3mf'));
  it('keeps the reference font fallback per model',()=>{expect(sourceFont(createModel('vicky'))).toBe('Pacifico');expect(sourceFont(createModel('matricula'))).toBe('Rubik');expect(sourceFont(createModel('vicky',{font:'Arial'}))).toBe('Arial')});
  it('returns a valid printer bed or the default',()=>{expect(printerBed(1)).toEqual([180,180,180]);expect(printerBed(999)).toEqual(printerBed(0))});
- it('ranks recommendations by shared tags and excludes the current model',()=>{const r=recommendations('vicky');expect(r).toHaveLength(5);expect(r.every(x=>x.id!=='vicky')).toBe(true);expect(r.map(x=>x.common.length)).toEqual(r.map(x=>x.common.length).sort((a,b)=>b-a));expect(r.find(x=>x.id==='matricula')?.common).toContain('Llaveros');expect(r.every(x=>x.common.every(t=>TAGS.vicky.includes(t)))).toBe(true)});
+ it('ranks recommendations by shared tags and excludes the current model',()=>{const r=recommendations('vicky');expect(r).toHaveLength(5);expect(r.every(x=>x.id!=='vicky')).toBe(true);expect(r.map(x=>x.common.length)).toEqual(r.map(x=>x.common.length).sort((a,b)=>b-a));expect(r[0].id).toBe('maria');expect(r[0].common).toContain('Llaveros');expect(r.every(x=>x.common.every(t=>TAGS.vicky.includes(t)))).toBe(true)});
 });

@@ -10,7 +10,7 @@ type Pos={x:number;y:number};
 type Gesture={mode:'rotate'|'pan'|'hold';id:number;x:number;y:number}|{mode:'pinch';last:{x:number;y:number;d:number}};
 type Measurements=Dimensions&{n:number;largos:number};
 const fmt=(n:number)=>Number(n.toFixed(1)).toLocaleString('es-ES');
-function height(model:ModelConfig){if(model.forma==='standmando')return 76.416;if(model.forma==='qrcode')return Number(model.base??1.6)+model.rel;return Number(parameterValue(model,'base')??3)+Math.max(model.forma==='matricula'||model.forma==='vicky'?.4:.6,model.rel)}
+function height(model:ModelConfig){if(model.forma==='standmando')return 76.416;if(model.forma==='qrcode')return Number(model.base??1.6)+model.rel;return Number(parameterValue(model,'base')??3)+Math.max(model.forma==='matricula'||model.forma==='vicky'||model.forma==='maria'?.4:.6,model.rel)}
 export function Viewer3D({model,runtime}:{model:ModelConfig;runtime:ModelRuntime}){
  const host=useRef<HTMLSpanElement>(null),wrap=useRef<HTMLDivElement>(null);
  const [moveMode,setMoveMode]=useState(false),[fallback,setFallback]=useState(!runtime.webgl),[full,setFull]=useState(false);

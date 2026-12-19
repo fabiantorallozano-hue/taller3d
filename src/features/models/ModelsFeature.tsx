@@ -1,3 +1,5 @@
+import '@fontsource/bagel-fat-one/latin-400.css';
+import '@fontsource/bagel-fat-one/latin-ext-400.css';
 import {useEffect,useMemo,useState} from 'react';import type {ModelId,ModelConfig} from './types';import {createModel,loadModels,persistModels,loadPrinter,savePrinter,printerBed} from './services/catalog';import {createRuntime} from './services/model-runtime';import {ModelCatalog} from './components/ModelCatalog';import {ModelEditor} from './components/ModelEditor';
 export function ModelsFeature({hidden=false,selected}:{hidden?:boolean;selected?:ModelId}){
  const [models,setModels]=useState(loadModels),[printer,setPrinter]=useState(loadPrinter);

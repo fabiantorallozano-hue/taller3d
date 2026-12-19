@@ -20,7 +20,16 @@ export function createViewerEngine(bed,geometry,webgl=true){
   function meshGroup(parts,thumbnail){
     var g=new THREE.Group(),mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9],geos=[],mats=[];
     parts.forEach(function(pt){
-      var tr=pt.tris||[];if(!tr.length)return;
+      var tr=pt.tris||[],indexed=pt.indexed;if(!tr.length&&!indexed)return;
+      if(indexed){
+        var positions=indexed.positions, arr=new Float32Array(positions.length);
+        for(var k=0;k<positions.length;k+=3){
+          arr[k]=positions[k];arr[k+1]=positions[k+2];arr[k+2]=-positions[k+1];
+          for(var axis=0;axis<3;axis++){var value=positions[k+axis];mn[axis]=Math.min(mn[axis],value);mx[axis]=Math.max(mx[axis],value)}
+        }
+        var bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(arr,3));
+        bg.setIndex(new THREE.BufferAttribute(indexed.indices,1));bg.computeVertexNormals();
+      }else{
       var a=new Float32Array(tr.length*3),i,j,p;
       for(i=0;i<tr.length;i++){
         p=tr[i];
@@ -28,6 +37,7 @@ export function createViewerEngine(bed,geometry,webgl=true){
         for(j=0;j<3;j++){if(p[j]<mn[j])mn[j]=p[j];if(p[j]>mx[j])mx[j]=p[j]}
       }
       var bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(a,3));bg.computeVertexNormals();smoothWallNormals(a,bg.getAttribute('normal').array);
+      }
       // Three r128 interprets hex channels as linear unless explicitly converted.
       // Keep the selected sRGB filament color and use a fully matte finish.
       var color=new THREE.Color(pt.c).convertSRGBToLinear();

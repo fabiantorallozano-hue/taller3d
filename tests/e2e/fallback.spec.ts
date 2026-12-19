@@ -12,3 +12,12 @@ test('QR works without WebGL',async({page})=>{
  await waitPreview(page);
  const result=await downloadModel(page);expect(result.model.parts).toEqual(['Base','Codigo QR']);
 });
+
+test('Bubble uses the layered preview without WebGL',async({page})=>{
+ await openEditor(page,'maria',false);
+ await expect(page.locator('#d-view .pc')).toHaveCount(1);
+ await page.locator('#m-text').fill('Lucía\nAna');
+ await expect(page.locator('#d-title')).toContainText('2 piezas');
+ await expect(page.locator('#d-view .pc')).toHaveCount(2);
+ await expect(page.locator('#v-measure')).toBeVisible();
+});

@@ -4,7 +4,7 @@ Este documento describe la arquitectura que existe en el repositorio, sus contra
 
 ## 1. Contexto y decisiones
 
-Taller 3D es una SPA estática: catálogo de ocho modelos, edición paramétrica, renderizado 3D, exportación 3MF, cálculo de precios y facturas. Los datos se procesan en el navegador; actualmente no hay backend, autenticación, base de datos ni API propia. El usuario puede usar fuentes de Google o cargar temporalmente las suyas.
+Taller 3D es una SPA estática: catálogo de nueve modelos, edición paramétrica, renderizado 3D, exportación 3MF, cálculo de precios y facturas. Los datos se procesan en el navegador; actualmente no hay backend, autenticación, base de datos ni API propia. El usuario puede usar fuentes de Google o cargar temporalmente las suyas.
 
 | Tecnología | Versión fijada | Decisión |
 | --- | --- | --- |
@@ -235,3 +235,7 @@ El identificador estable es `qrcode`, categoría Utilidades, con etiquetas QR, M
 ### Soporte modular para mandos
 
 `stand-figures.ts` define regiones de color anidadas y nombres del selector visual. `stand.ts` conserva la geometría de referencia y genera insertos enrasados, de malla cerrada, sin superposición volumétrica: los huecos de la región padre coinciden con el contorno de sus hijas. El fondo continuo mantiene el encaje triangular original. El visor muestra la cara decorativa hacia arriba; la exportación la orienta hacia la cama y mantiene soporte y figura separados. `StandSettings.tsx` dibuja el SVG desde los mismos contornos (Spider-Man se proyecta desde su malla real), muestra un selector por color y guarda las paletas individuales en `figureColors`. También ofrece tamaño y grosor en las figuras nuevas. El exportador común `compatible3mf` asigna filamentos y perfil A2L. La malla de referencia se extrajo del 3MF proporcionado y se incluye en `public/stand-reference.json` con la autorización de su propietario, confirmada por el usuario. Se carga automáticamente en desarrollo y producción, sin importación manual. Se mantiene la atribución Fatto3D indicada en el archivo original. Las pruebas unitarias validan mallas cerradas, volumen total, encaje fijo y contención de insertos en las escalas permitidas; el encaje físico no está validado con una impresión real.
+
+### Plantilla Llavero Bubble
+
+La plantilla usa la tipografía local Bagel Fat One, una base de silueta, anilla integrada y altura de relieve progresiva calculada desde la distancia al contorno. El servicio bubble.ts genera superficies cerradas con una malla indexada para la vista previa; el exportador multicolor utiliza la misma geometría. El 3MF original queda disponible como referencia en public/models/maria.3mf.
